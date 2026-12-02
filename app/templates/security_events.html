@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/styles.css') }}?v=20">
+    <link rel="stylesheet" href="{{ url_for('static', path='/security.css') }}?v=5">
+</head>
+<script
+    src="{{ url_for('static', path='/security_ui.js') }}?v=1"
+    defer
+></script>
+<body>
+<main class="page-container">
+
+    <header class="admin-topbar">
+        <div class="admin-topbar__inner">
+            <a href="/security/events" class="admin-brand">
+                <span class="admin-brand__mark">S</span>
+                <span class="admin-brand__content">
+                    <strong class="admin-brand__title">Security / SOC</strong>
+                    <span class="admin-brand__subtitle">Phishing Analysis System</span>
+                </span>
+            </a>
+
+            <nav class="admin-main-nav">
+                <a href="/security/events" class="admin-main-nav__link admin-main-nav__link--active">События</a>
+                <a href="/admin" class="admin-main-nav__link">Система</a>
+                <a href="/" class="admin-main-nav__link admin-main-nav__link--exit">Интерфейс сотрудника</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="security-hero">
+        <div>
+            <p class="security-kicker">Автоматический контур</p>
+            <h1>События безопасности</h1>
+            <p class="security-hero__description">
+                События, полученные от Collection Module и обработанные автоматическим
+                контуром анализа фишинговых угроз.
+            </p>
+        </div>
+
+        <div class="security-privacy-note">
+            <strong>Privacy-safe представление</strong>
+            <span>Исходный текст сообщений, EML и содержимое вложений здесь не отображаются.</span>
+        </div>
+    </section>
+
+    <section class="security-stat-grid">
+        <div class="security-stat-card">
+            <span>Всего событий</span>
+            <strong>{{ stats.all }}</strong>
+        </div>
+        <div class="security-stat-card">
+            <span>Email</span>
+            <strong>{{ stats.email }}</strong>
+        </div>
+        <div class="security-stat-card">
+            <span>Messenger</span>
+            <strong>{{ stats.messenger }}</strong>
+        </div>
+        <div class="security-stat-card security-stat-card--attention">
+            <span>Требуют полного анализа</span>
+            <strong>{{ stats.analysis_required }}</strong>
+        </div>
+    </section>
+
+    <section class="security-toolbar">
+        <div>
+            <strong>Журнал событий</strong>
+            <span>Показываются последние 100 событий.</span>
+        </div>
+
+        <nav class="security-filter-tabs">
+            <a href="/security/events?channel=all" class="{% if selected_channel == 'all' %}active{% endif %}">Все</a>
+            <a href="/security/events?channel=email" class="{% if selected_channel == 'email' %}active{% endif %}">Email</a>
+            <a href="/security/events?channel=corporate_messenger" class="{% if selected_channel == 'corporate_messenger' %}active{% endif %}">Messenger</a>
+        </nav>
+    </section>
+
+    {% if events %}
+    <section class="security-event-list">
+        {% for event in events %}
+        <article class="security-event-card">
+
+            <div class="security-event-card__header">
+                <div>
+                    <div class="security-event-meta">
+                        <span class="security-channel-badge security-channel-badge--{{ event.channel_code }}">
+                            {{ event.channel_label }}
+                        </span>
+                        <span class="security-source">{{ event.source_system }}</span>
+                    </div>
+                    <h2>{{ event.processing_status_label }}</h2>
+                </div>
+
+                <span class="security-processing-badge security-processing-badge--{{ event.processing_status }}">
+                    {{ event.processing_status_label }}
+                </span>
+            </div>
+
+            <div class="security-result-grid">
+
+                {% if event.channel == "email" %}
+
+                <div class="security-result-box">
+                    <span class="security-result-box__label">Email Analysis risk</span>
+                    {% if event.fast_risk_score is not none %}
+                    <strong class="security-risk-value security-risk-value--{{ event.fast_risk_level or 'unknown' }}">
+                        {{ event.fast_risk_score }}
+                    </strong>
+                    <span class="security-result-box__detail">
+                        {{ event.fast_risk_level | upper }} · Email Analyzer
+                    </span>
+                    {% else %}
+                    <strong class="security-risk-value">—</strong>
+                    <span class="security-result-box__detail">Результат ещё не получен</span>
+                    {% endif %}
+                </div>
+
+                <div class="security-result-box">
+                    <span class="security-result-box__label">Routing</span>
+                    <strong class="security-result-text">Не применяется</strong>
+                    <span class="security-result-box__detail">Email проходит полный анализ</span>
+                </div>
+
+                {% if event.email_analysis %}
+                <div class="security-result-box">
+                    <span class="security-result-box__label">Вложения письма</span>
+                    <strong class="security-risk-value">{{ event.email_analysis.attachment_count }}</strong>
+                    <span class="security-result-box__detail">
+                        Документов: {{ event.email_analysis.document_count }}
+                        · PDF {{ event.email_analysis.pdf_count }}
+                        · Office {{ event.email_analysis.office_count }}
+                    </span>
+                </div>
+
+                <div class="security-result-box">
+                    <span class="security-result-box__label">Attachment risk</span>
+                    <strong class="security-risk-value">{{ event.email_analysis.attachment_score }}</strong>
+                    <span class="security-result-box__detail">Сильнейший сигнал вложений</span>
+                </div>
+
+                {% if event.email_analysis.deep_triggered_count > 0 %}
+                <div class="security-result-box">
+                    <span class="security-result-box__label">Document Auto Deep</span>
+                    <strong class="security-risk-value">
+                        {{ event.email_analysis.deep_completed_count }}
+                    </strong>
+                    <span class="security-result-box__detail">
+                        завершено из {{ event.email_analysis.deep_triggered_count }}
+                        · ошибок {{ event.email_analysis.deep_failed_count }}
+                    </span>
+                </div>
+                {% endif %}
+                {% endif %}
+
+                {% else %}
+
+                <div class="security-result-box">
+                    <span class="security-result-box__label">Routing score</span>
+                    <strong class="security-risk-value">
+                        {{ event.routing_risk_score if event.routing_risk_score is not none else "—" }}
+                    </strong>
+                    <span class="security-result-box__detail">Не является phishing risk</span>
+                </div>
+
+                <div class="security-result-box">
+                    <span class="security-result-box__label">Routing decision</span>
+                    <strong class="security-result-text">{{ event.routing_status_label }}</strong>
+                    <span class="security-result-box__detail">{{ event.routing_status }}</span>
+                </div>
+
+                <div class="security-result-box">
+                    <span class="security-result-box__label">Text Fast phishing risk</span>
+                    {% if event.fast_risk_score is not none %}
+                    <strong class="security-risk-value security-risk-value--{{ event.fast_risk_level or 'unknown' }}">
+                        {{ event.fast_risk_score }}
+                    </strong>
+                    <span class="security-result-box__detail">
+                        {{ event.fast_risk_level | upper }} · Text Analyzer
+                    </span>
+                    {% elif event.routing_status == "filtered" %}
+                    <strong class="security-result-text">Не запускался</strong>
+                    <span class="security-result-box__detail">Routing не потребовал тяжёлого анализа</span>
+                    {% else %}
+                    <strong class="security-risk-value">—</strong>
+                    <span class="security-result-box__detail">Результат ещё не получен</span>
+                    {% endif %}
+                </div>
+
+                {% if event.artifact_count > 0 %}
+                <div class="security-result-box">
+                    <span class="security-result-box__label">Document attachment Fast</span>
+                    {% if event.pdf_job %}
+                        {% if event.pdf_job.status == "completed" %}
+                        <strong class="security-risk-value security-risk-value--{{ event.pdf_job.risk_level or 'unknown' }}">
+                            {{ event.pdf_job.score }}
+                        </strong>
+                        <span class="security-result-box__detail">
+                            {{ (event.pdf_job.risk_level or "unknown") | upper }} · Document Analyzer
+                        </span>
+                        {% elif event.pdf_job.status == "failed" %}
+                        <strong class="security-result-text">Ошибка</strong>
+                        <span class="security-result-box__detail">PDF Fast завершился ошибкой</span>
+                        {% else %}
+                        <strong class="security-result-text">{{ event.pdf_job.status }}</strong>
+                        <span class="security-result-box__detail">PDF Fast выполняется</span>
+                        {% endif %}
+                    {% else %}
+                    <strong class="security-result-text">Не запущен</strong>
+                    <span class="security-result-box__detail">Отдельный File job пока отсутствует</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                {% if event.deep_triggered %}
+                <div class="security-result-box">
+                    <span class="security-result-box__label">Auto Deep</span>
+                    {% if event.deep_job %}
+                        {% if event.deep_job.status == "completed" %}
+                        <strong class="security-result-text">Завершён</strong>
+                        <span class="security-result-box__detail">Deep job выполнен автоматически</span>
+                        {% elif event.deep_job.status == "failed" %}
+                        <strong class="security-result-text">Ошибка</strong>
+                        <span class="security-result-box__detail">Fast-результат при этом сохраняется</span>
+                        {% else %}
+                        <strong class="security-result-text">{{ event.deep_job.status }}</strong>
+                        <span class="security-result-box__detail">Deep job выполняется</span>
+                        {% endif %}
+                    {% else %}
+                    <strong class="security-result-text">Запрошен</strong>
+                    <span class="security-result-box__detail">Automatic Deep Policy сработала</span>
+                    {% endif %}
+                </div>
+
+                <div class="security-result-box">
+                    <span class="security-result-box__label">Deep NLP risk</span>
+                    {% if event.deep_analysis and event.deep_analysis.risk_score is not none %}
+                    <strong class="security-risk-value">{{ event.deep_analysis.risk_score }}</strong>
+                    <span class="security-result-box__detail">
+                        Decision: {{ event.deep_analysis.decision or "—" }}
+                    </span>
+                    {% elif event.deep_job and event.deep_job.status == "failed" %}
+                    <strong class="security-result-text">Не получен</strong>
+                    <span class="security-result-box__detail">Deep завершился ошибкой</span>
+                    {% else %}
+                    <strong class="security-result-text">Ожидается</strong>
+                    <span class="security-result-box__detail">Результат Deep ещё не сохранён</span>
+                    {% endif %}
+                </div>
+
+                {% if event.deep_analysis %}
+                <div class="security-result-box">
+                    <span class="security-result-box__label">Deep document score</span>
+                    <strong class="security-risk-value">
+                        {% if event.deep_analysis.document_phishing_percent is not none %}
+                            {{ event.deep_analysis.document_phishing_percent }}%
+                        {% else %}
+                            —
+                        {% endif %}
+                    </strong>
+                    <span class="security-result-box__detail">
+                        Strongest fragment:
+                        {% if event.deep_analysis.strongest_fragment_percent is not none %}
+                            {{ event.deep_analysis.strongest_fragment_percent }}%
+                        {% else %}
+                            —
+                        {% endif %}
+                    </span>
+                </div>
+                {% endif %}
+                {% endif %}
+
+                {% endif %}
+
+                <div class="security-result-box">
+                    <span class="security-result-box__label">Decision Policy</span>
+
+                    {% if event.decision %}
+                    <strong class="security-result-text">{{ event.decision_label }}</strong>
+                    <span class="security-result-box__detail">
+                        {{ event.decision }} · {{ event.decision_detail }}
+                    </span>
+
+                    {% elif event.routing_status == "filtered" %}
+                    <strong class="security-result-text">Не рассчитывается</strong>
+                    <span class="security-result-box__detail">
+                        Routing завершил обработку до запуска Fast Analysis
+                    </span>
+
+                    {% elif event.deep_triggered and event.channel != "email"
+                          and (not event.deep_job or event.deep_job.status not in ["completed", "failed"]) %}
+                    <strong class="security-result-text">Ожидает Deep</strong>
+                    <span class="security-result-box__detail">
+                        Итоговое решение будет сформировано после Deep Analysis
+                    </span>
+
+                    {% else %}
+                    <strong class="security-result-text">Ожидается</strong>
+                    <span class="security-result-box__detail">
+                        Итоговое решение ещё не сформировано
+                    </span>
+                    {% endif %}
+                </div>
+
+            </div>
+
+{% if event.email_analysis and event.email_analysis.attachments %}
+<section class="security-reasons">
+    <h3>Вложения письма</h3>
+
+    <div class="security-reason-list">
+
+        {% for attachment in event.email_analysis.attachments %}
+        <div class="security-reason-item">
+
+            <div>
+                <strong>
+                    Вложение {{ attachment.index }} ·
+                    {{ (attachment.document_type or attachment.extension) | upper }}
+                </strong>
+
+                <code>
+                    {{ attachment.content_type }}
+                    · {{ attachment.size_bytes }} bytes
+                </code>
+
+                {% if attachment.file_analysis %}
+
+                <div>
+                    Document Fast:
+
+                    <strong>
+                        {{ attachment.file_analysis.score }} /
+                        {{ attachment.file_analysis.risk_level | upper }}
+                    </strong>
+
+                    · structural
+                    {{ attachment.file_analysis.structural_score }}
+
+                    · text
+                    {{ attachment.file_analysis.text_score }}
+
+                    · URL
+                    {{ attachment.file_analysis.url_score }}
+                </div>
+
+                {% if attachment.document_type == "pdf" %}
+
+                <div>
+                    pages:
+                    {{ attachment.file_analysis.page_count }}
+
+                    · JavaScript:
+                    {{ attachment.file_analysis.has_javascript }}
+
+                    · Launch:
+                    {{ attachment.file_analysis.has_launch_action }}
+
+                    · embedded files:
+                    {{ attachment.file_analysis.embedded_file_count }}
+                </div>
+
+                {% else %}
+
+                <div>
+                    analysis limited:
+                    {{ attachment.file_analysis.analysis_limited }}
+
+                    · embedded objects:
+                    {{ attachment.file_analysis.embedded_file_count }}
+
+                    · URLs:
+                    {{ attachment.file_analysis.url_count }}
+                </div>
+
+                {% endif %}
+
+                {% if attachment.fast_job %}
+
+                <code>
+                    {{ (attachment.document_type or "Document") | upper }}
+                    Fast Job:
+                    {{ attachment.fast_job.id }}
+                </code>
+
+                {% endif %}
+
+
+                {% if attachment.deep_job %}
+
+                <div>
+                    Auto Deep:
+
+                    <strong>
+                        {% if attachment.deep_job.status == "completed" %}
+                            завершён
+
+                        {% elif attachment.deep_job.status == "failed" %}
+                            ошибка
+
+                        {% else %}
+                            {{ attachment.deep_job.status }}
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <code>
+                    Deep Job:
+                    {{ attachment.deep_job.id }}
+                </code>
+
+
+                {% if attachment.deep_analysis %}
+
+                <div>
+                    Deep NLP risk:
+
+                    <strong>
+                        {{ attachment.deep_analysis.risk_score }}/100
+                    </strong>
+
+                    · decision
+
+                    <strong>
+                        {{ attachment.deep_analysis.decision or "—" }}
+                    </strong>
+                </div>
+
+                <div>
+                    Deep document score:
+
+                    <strong>
+                        {% if attachment.deep_analysis.document_phishing_percent is not none %}
+                            {{ attachment.deep_analysis.document_phishing_percent }}%
+                        {% else %}
+                            —
+                        {% endif %}
+                    </strong>
+
+                    · strongest fragment:
+
+                    <strong>
+                        {% if attachment.deep_analysis.strongest_fragment_percent is not none %}
+                            {{ attachment.deep_analysis.strongest_fragment_percent }}%
+                        {% else %}
+                            —
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div>
+                    model:
+                    {{ attachment.deep_analysis.model_name or "—" }}
+
+                    · selected:
+                    {{ attachment.deep_analysis.selected_fragment_count }}
+
+                    · supporting:
+                    {{ attachment.deep_analysis.supporting_fragment_count }}
+
+                    · strong:
+                    {{ attachment.deep_analysis.strong_fragment_count }}
+
+                    · uncertain:
+                    {{ attachment.deep_analysis.uncertain_fragment_count }}
+
+                    · {{ attachment.deep_analysis.total_seconds }} s
+                </div>
+
+                {% elif attachment.deep_job.status == "failed" %}
+
+                <div>
+                    Deep result не получен:
+                    job завершился ошибкой.
+                </div>
+
+                {% else %}
+
+                <div>
+                    Deep Analysis выполняется.
+                </div>
+
+                {% endif %}
+
+
+                {% else %}
+
+                <div>
+                    Auto Deep: не запускался.
+                </div>
+
+                {% endif %}
+
+
+                {% elif attachment.is_document %}
+
+                <div>
+                    Document Fast пока не завершён.
+                </div>
+
+                {% else %}
+
+                <div>
+                    Metadata only —
+                    отдельный Document Analyzer
+                    не запускался.
+                </div>
+
+                {% endif %}
+            </div>
+
+
+            {% if attachment.deep_analysis
+                  and attachment.deep_analysis.risk_score is not none %}
+
+            <span>
+                {{ attachment.deep_analysis.risk_score }}
+            </span>
+
+            {% elif attachment.file_analysis %}
+
+            <span>
+                {{ attachment.file_analysis.score }}
+            </span>
+
+            {% else %}
+
+            <span>—</span>
+
+            {% endif %}
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <p class="security-event-note">
+        PDF, DOCX и XLSX анализируются как отдельные File jobs.
+        Deep относится к конкретному вложению и не суммируется
+        арифметически с Email Analysis Risk или Fast score
+        другого документа.
+    </p>
+</section>
+{% endif %}
+
+            {% if event.routing_reasons %}
+            <section class="security-reasons">
+                <h3>Причины Routing</h3>
+                <div class="security-reason-list">
+                    {% for reason in event.routing_reasons %}
+                    <div class="security-reason-item">
+                        <div>
+                            <strong>{{ reason.title }}</strong>
+                            <code>{{ reason.code }}</code>
+                        </div>
+                        <span>+{{ reason.score }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            {% if event.deep_trigger_reasons %}
+            <section class="security-reasons">
+                <h3>Причины Auto Deep</h3>
+                <div class="security-reason-list">
+                    {% for reason in event.deep_trigger_reasons %}
+                    <div class="security-reason-item">
+                        <div>
+                            <strong>{{ reason.title }}</strong>
+                            <code>{{ reason.code }}</code>
+                        </div>
+                        <span>Deep</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+            {% endif %}
+
+            {% if event.deep_analysis %}
+            <section class="security-reasons">
+                <h3>Результат Deep Analysis</h3>
+                <div class="security-reason-list">
+                    <div class="security-reason-item">
+                        <div>
+                            <strong>Решение Deep</strong>
+                            <code>{{ event.deep_analysis.decision or "—" }}</code>
+                        </div>
+                        <span>
+                            {{ event.deep_analysis.risk_score if event.deep_analysis.risk_score is not none else "—" }}/100
+                        </span>
+                    </div>
+
+                    <div class="security-reason-item">
+                        <div>
+                            <strong>Оценка класса «фишинг» для документа</strong>
+                            <code>zero-shot output, не калиброванная вероятность</code>
+                        </div>
+                        <span>
+                            {% if event.deep_analysis.document_phishing_percent is not none %}
+                                {{ event.deep_analysis.document_phishing_percent }}%
+                            {% else %}
+                                —
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="security-reason-item">
+                        <div>
+                            <strong>Сильнейший выбранный фрагмент</strong>
+                            <code>selected fragments: {{ event.deep_analysis.selected_fragment_count }}</code>
+                        </div>
+                        <span>
+                            {% if event.deep_analysis.strongest_fragment_percent is not none %}
+                                {{ event.deep_analysis.strongest_fragment_percent }}%
+                            {% else %}
+                                —
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <div class="security-reason-item">
+                        <div>
+                            <strong>Модель Deep</strong>
+                            <code>{{ event.deep_analysis.model_name or "—" }}</code>
+                        </div>
+                        <span>{{ event.deep_analysis.total_seconds }} s</span>
+                    </div>
+                </div>
+
+                <p class="security-event-note">
+                    Deep дополняет Fast-анализ, но не заменяет и не суммируется с PDF Fast score.
+                </p>
+            </section>
+            {% endif %}
+
+            {% if event.decision_reasons %}
+            <section class="security-reasons">
+                <h3>Причины Decision Policy</h3>
+                <div class="security-reason-list">
+                    {% for reason in event.decision_reasons %}
+                    <div class="security-reason-item">
+                        <div>
+                            <strong>{{ reason.title }}</strong>
+                            <code>{{ reason.code }}</code>
+                        </div>
+                        <span>{{ event.decision }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {% if event.evaluated_at %}
+                <p class="security-event-note">
+                    Decision рассчитан: {{ event.evaluated_at }}
+                </p>
+                {% endif %}
+            </section>
+            {% endif %}
+
+            {% if event.error_message %}
+            <div class="security-event-error">
+                <strong>Ошибка обработки</strong>
+                <span>{{ event.error_message }}</span>
+            </div>
+            {% endif %}
+
+            <div class="security-technical">
+                <div>
+                    <span>Время события</span>
+                    <strong>{{ event.occurred_at }}</strong>
+                </div>
+
+                <div>
+                    <span>Event ID</span>
+                    <code>{{ event.event_id }}</code>
+                </div>
+
+                {% if event.primary_analysis_job_id %}
+                <div>
+                    <span>Primary Analysis Job</span>
+                    <code>{{ event.primary_analysis_job_id }}</code>
+                </div>
+                {% endif %}
+
+                {% if event.pdf_job %}
+                <div>
+                    <span>PDF Analysis Job</span>
+                    <code>{{ event.pdf_job.id }}</code>
+                </div>
+                {% endif %}
+
+                {% if event.deep_job %}
+                <div>
+                    <span>Deep Analysis Job</span>
+                    <code>{{ event.deep_job.id }}</code>
+                </div>
+                {% endif %}
+            </div>
+
+        </article>
+        {% endfor %}
+    </section>
+
+    {% else %}
+    <section class="security-empty-state">
+        <strong>Событий пока нет</strong>
+        <p>После поступления NormalizedEvent через Intake API автоматические события появятся здесь.</p>
+    </section>
+    {% endif %}
+
+</main>
+</body>
+</html>

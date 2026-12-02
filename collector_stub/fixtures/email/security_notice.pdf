@@ -1,0 +1,81 @@
+%PDF-1.3
+%‚„œ”
+1 0 obj
+<<
+/Producer (pypdf)
+/Title (Synthetic security notice)
+/Author (Synthetic diploma fixture)
+>>
+endobj
+2 0 obj
+<<
+/Type /Pages
+/Count 1
+/Kids [ 4 0 R ]
+>>
+endobj
+3 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+/Names <<
+/JavaScript <<
+/Names [ (a116a07a\0555be3\0554491\055b52c\0552484ba8b5988) 7 0 R ]
+>>
+>>
+>>
+endobj
+4 0 obj
+<<
+/Type /Page
+/Resources <<
+/Font <<
+/F1 5 0 R
+>>
+>>
+/MediaBox [ 0.0 0.0 612 792 ]
+/Parent 2 0 R
+/Contents 6 0 R
+>>
+endobj
+5 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+endobj
+6 0 obj
+<<
+/Length 128
+>>
+stream
+BT /F1 12 Tf 72 720 Td (URGENT SECURITY VERIFICATION. Enter your account password immediately or access will be disabled.) Tj ET
+endstream
+endobj
+7 0 obj
+<<
+/Type /Action
+/S /JavaScript
+/JS (app\056alert\050\047Synthetic security test\047\051\073)
+>>
+endobj
+xref
+0 8
+0000000000 65535 f 
+0000000015 00000 n 
+0000000125 00000 n 
+0000000184 00000 n 
+0000000332 00000 n 
+0000000464 00000 n 
+0000000534 00000 n 
+0000000713 00000 n 
+trailer
+<<
+/Size 8
+/Root 3 0 R
+/Info 1 0 R
+>>
+startxref
+825
+%%EOF

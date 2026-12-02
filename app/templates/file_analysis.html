@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {{ page_title }}
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/styles.css') }}?v=10"
+    >
+</head>
+
+<script
+    src="{{ url_for('static', path='/file_job_status.js') }}?v=1"
+    defer
+></script>
+
+<body>
+
+<main class="page-container">
+
+    {% include "partials/user_header.html" %}
+
+    <header class="page-header">
+        {% if latest_job %}
+
+    <section
+        class="
+            analysis-card
+            latest-analysis-card
+        "
+    >
+
+        <div class="section-heading">
+
+            <div>
+
+                <p class="result-label">
+                    Последняя проверка файла
+                </p>
+
+                <h2>
+
+                    {% if latest_job.status == "queued" %}
+
+                        Проверка ожидает выполнения
+
+                    {% elif latest_job.status == "running" %}
+
+                        Анализ выполняется
+
+                    {% elif latest_job.status == "completed" %}
+
+                        Проверка завершена
+
+                    {% elif latest_job.status == "failed" %}
+
+                        Проверка завершилась ошибкой
+
+                    {% else %}
+
+                        Состояние проверки
+
+                    {% endif %}
+
+                </h2>
+
+            </div>
+
+
+            {% if latest_job.status == "completed" %}
+
+                <span
+                    class="
+                        history-risk
+                        history-risk-{{ latest_job.result_risk_level }}
+                    "
+                >
+                    {{ latest_job.result_score }}/100
+                </span>
+
+            {% else %}
+
+                <span
+                    class="version-badge"
+                    id="latest-job-progress-label"
+                >
+                    {{ latest_job.progress }}%
+                </span>
+
+            {% endif %}
+
+        </div>
+
+
+        {% if latest_job.status in ["queued", "running"] %}
+
+            <p
+                class="section-description"
+                id="latest-job-stage"
+            >
+                {{ latest_job.current_stage }}
+            </p>
+
+
+            <div class="risk-progress">
+
+                <div
+                    class="risk-progress-value"
+                    id="latest-job-progress-bar"
+                    style="
+                        width:
+                        {{ latest_job.progress }}%;
+                    "
+                ></div>
+
+            </div>
+
+
+            <p class="file-analysis-note">
+
+                Проверка продолжает выполняться.
+
+                Вы можете переходить
+                между разделами приложения.
+
+            </p>
+
+
+        {% elif latest_job.status == "completed"
+              and latest_analysis %}
+
+            <div class="email-score-grid">
+
+                <div>
+                    <span>
+                        Структура
+                    </span>
+
+                    <strong>
+                        {{ latest_analysis.structural_score }}
+                    </strong>
+                </div>
+
+
+                <div>
+                    <span>
+                        Текст
+                    </span>
+
+                    <strong>
+                        {{ latest_analysis.text_score }}
+                    </strong>
+                </div>
+
+
+                <div>
+                    <span>
+                        URL
+                    </span>
+
+                    <strong>
+                        {{ latest_analysis.url_score }}
+                    </strong>
+                </div>
+
+
+                <div>
+                    <span>
+                        Итог
+                    </span>
+
+                    <strong>
+                        {{ latest_analysis.final_score }}
+                    </strong>
+                </div>
+
+            </div>
+
+
+            <p class="file-analysis-note">
+
+                Результат сохранён.
+
+                Переход между разделами
+                его больше не удаляет.
+
+            </p>
+
+
+            
+
+
+            {# DEEP_PDF_UI_V1 #}
+            {% set deep_source_job = latest_job %}
+            {% set deep_recommendation = latest_deep_analysis %}
+            {% set show_deep_results = false %}
+            {% include "partials/deep_pdf_panel.html" %}
+
+        {% elif latest_job.status == "failed" %}
+
+            <p class="file-analysis-note">
+
+                {{
+                    latest_job.error_message
+                    or
+                    "Не удалось завершить анализ."
+                }}
+
+            </p>
+
+        {% endif %}
+
+
+        <div class="detail-actions">
+
+            <a
+                href="/my-checks/{{ latest_job.id }}"
+                class="secondary-button"
+            >
+                Открыть проверку
+            </a>
+
+            <a
+                href="/my-checks"
+                class="secondary-button"
+            >
+                Все мои проверки
+            </a>
+
+        </div>
+
+    </section>
+
+{% endif %}
+
+        <p class="project-label">
+            Анализ документов
+        </p>
+
+        <h1>
+            Анализ файла
+        </h1>
+
+        <p class="page-description">
+            Поддерживается безопасный Fast-анализ
+            PDF, DOCX и XLSX. Исходные документы
+            не сохраняются.
+        </p>
+
+    </header>
+
+    <section class="analysis-card">
+
+        <div class="section-heading">
+
+            <div>
+                <h2>
+                    Загрузка документа
+                </h2>
+
+                <p class="section-description">
+                    Документ анализируется статически.
+                    Макросы, встроенные объекты, формулы,
+                    JavaScript и Launch-действия не исполняются.
+                </p>
+            </div>
+
+            <span class="version-badge">
+                File Analyzer
+            </span>
+
+        </div>
+
+        <form
+            method="post"
+            action="/analyze-file"
+            enctype="multipart/form-data"
+            class="email-upload-form"
+        >
+
+            <label
+                for="file"
+                class="email-upload-box"
+            >
+
+                <span class="email-upload-title">
+                    Выберите PDF-файл, DOCX или XLSX
+                </span>
+
+                <span class="email-upload-description">
+                    Максимальный размер — 25 МБ.
+                    Поддерживаются PDF, DOCX и XLSX.
+                </span>
+
+                <input
+                    id="file"
+                    name="file"
+                    type="file"
+                    accept=".pdf,.docx,.xlsx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                    required
+                >
+
+            </label>
+
+            <button
+                type="submit"
+                class="email-analyze-button"
+            >
+                Проверить файл
+            </button>
+
+        </form>
+
+        {% if filename %}
+
+            <p class="selected-email-file">
+                <strong>
+                    Файл:
+                </strong>
+
+                {{ filename }}
+            </p>
+
+        {% endif %}
+
+        {% if error %}
+
+            <section class="error-card">
+
+                <h3>
+                    Не удалось проверить файл
+                </h3>
+
+                <p>
+                    {{ error }}
+                </p>
+
+            </section>
+
+        {% endif %}
+
+        {% if result %}
+
+            <section
+                class="
+                    result-card
+                    result-{{ result.risk_level }}
+                "
+            >
+
+                <div class="result-header">
+
+                    <div>
+
+                        <p class="result-label">
+                            Результат анализа PDF
+                        </p>
+
+                        <h2>
+
+                            {% if result.risk_level == "low" %}
+
+                                Низкий уровень риска
+
+                            {% elif result.risk_level == "medium" %}
+
+                                Документ выглядит подозрительно
+
+                            {% else %}
+
+                                Высокий риск документа
+
+                            {% endif %}
+
+                        </h2>
+
+                    </div>
+
+                    <div class="risk-score">
+
+                        <strong>
+                            {{ result.score }}
+                        </strong>
+
+                        <span>
+                            из 100
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="risk-progress">
+
+                    <div
+                        class="risk-progress-value"
+                        style="
+                            width:
+                            {{ result.score }}%;
+                        "
+                    ></div>
+
+                </div>
+
+                <p class="result-summary">
+                    {{ result.summary }}
+                </p>
+
+                {% if result.analysis_id %}
+
+                    <div class="analysis-identifier">
+
+                        <span>
+
+                            <strong>
+                                Идентификатор проверки:
+                            </strong>
+
+                            <code>
+                                {{ result.analysis_id }}
+                            </code>
+
+                        </span>
+
+                    </div>
+
+                {% endif %}
+
+
+                <div class="email-score-grid">
+
+                    <div>
+                        <span>
+                            Структура
+                        </span>
+
+                        <strong>
+                            {{ result.structural_score }}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>
+                            Текст
+                        </span>
+
+                        <strong>
+                            {{ result.text_score }}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>
+                            URL
+                        </span>
+
+                        <strong>
+                            {{ result.url_score }}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>
+                            Итог
+                        </span>
+
+                        <strong>
+                            {{ result.score }}
+                        </strong>
+                    </div>
+
+                </div>
+
+                <section class="saved-component-section">
+
+                    <h3>
+                        Сведения о файле
+                    </h3>
+
+                    <dl class="url-details">
+
+                        <div>
+                            <dt>
+                                Формат
+                            </dt>
+
+                            <dd>
+                                {{
+                                    result
+                                    .inspection
+                                    .detected_type
+                                    | upper
+                                }}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>
+                                Размер
+                            </dt>
+
+                            <dd>
+                                {{
+                                    result
+                                    .inspection
+                                    .size_bytes
+                                }}
+                                байт
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>
+                                SHA-256
+                            </dt>
+
+                            <dd>
+                                <code>
+                                    {{
+                                        result
+                                        .inspection
+                                        .sha256
+                                    }}
+                                </code>
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>
+                                Страниц
+                            </dt>
+
+                            <dd>
+                                {{ result.page_count }}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>
+                                Извлечено текста
+                            </dt>
+
+                            <dd>
+                                {{
+                                    result
+                                    .extracted_text_length
+                                }}
+                                символов
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>
+                                Страниц с текстом
+                            </dt>
+
+                            <dd>
+                                {{
+                                    result
+                                    .pages_with_text
+                                }}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt>
+                                Анализ ограничен
+                            </dt>
+
+                            <dd>
+
+                                {% if result.analysis_limited %}
+                                    Да
+                                {% else %}
+                                    Нет
+                                {% endif %}
+
+                            </dd>
+                        </div>
+
+                    </dl>
+
+                </section>
+
+                <section class="saved-component-section">
+
+                    <h3>
+                        Активные возможности PDF
+                    </h3>
+
+                    <div class="email-auth-grid">
+
+                        <div>
+                            <span>
+                                JavaScript
+                            </span>
+
+                            <strong>
+                                {% if result.has_javascript %}
+                                    Обнаружен
+                                {% else %}
+                                    Нет
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>
+                                Launch
+                            </span>
+
+                            <strong>
+                                {% if result.has_launch_action %}
+                                    Обнаружен
+                                {% else %}
+                                    Нет
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>
+                                Additional Actions
+                            </span>
+
+                            <strong>
+                                {% if result.has_additional_actions %}
+                                    Обнаружены
+                                {% else %}
+                                    Нет
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <div class="email-auth-grid">
+
+                        <div>
+                            <span>
+                                OpenAction
+                            </span>
+
+                            <strong>
+                                {% if result.has_open_action %}
+                                    Есть
+                                {% else %}
+                                    Нет
+                                {% endif %}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>
+                                Встроенных файлов
+                            </span>
+
+                            <strong>
+                                {{
+                                    result
+                                    .embedded_file_count
+                                }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <section class="saved-component-section">
+
+                    <h3>
+                        Структурные признаки
+                    </h3>
+
+                    {% if result.structural_evidence %}
+
+                        <div class="evidence-list">
+
+                            {% for item in result.structural_evidence %}
+
+                                <article
+                                    class="
+                                        evidence-item
+                                        evidence-{{ item.severity }}
+                                    "
+                                >
+
+                                    <div class="evidence-heading">
+
+                                        <strong>
+                                            {{ item.title }}
+                                        </strong>
+
+                                        <span>
+                                            +{{ item.score }}
+                                        </span>
+
+                                    </div>
+
+                                    <p>
+                                        {{ item.description }}
+                                    </p>
+
+                                    <code>
+                                        {{ item.code }}
+                                    </code>
+
+                                </article>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% else %}
+
+                        <p class="empty-evidence">
+                            Опасные структурные
+                            возможности PDF не обнаружены.
+                        </p>
+
+                    {% endif %}
+
+                </section>
+
+                {% if result.text_analysis %}
+
+                    <section class="saved-component-section">
+
+                        <div class="section-heading">
+
+                            <div>
+
+                                <h3>
+                                    Анализ текста
+                                </h3>
+
+                                <p class="section-description">
+                                    Для текста используются
+                                    существующие эвристики и быстрый
+                                    Document NLP на MiniLM.
+                                </p>
+
+                            </div>
+
+                            <span
+                                class="
+                                    history-risk
+                                    history-risk-{{ result.text_analysis.risk_level }}
+                                "
+                            >
+                                {{ result.text_score }}/100
+                            </span>
+
+                        </div>
+
+                        <p>
+                            {{
+                                result
+                                .text_analysis
+                                .summary
+                            }}
+                        </p>
+
+                        <div class="email-subanalysis-grid">
+
+                            <div>
+                                <span>
+                                    Эвристики
+                                </span>
+
+                                <strong>
+                                    {{
+                                        result
+                                        .text_analysis
+                                        .text_score
+                                    }}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>
+                                    NLP
+                                </span>
+
+                                <strong>
+                                    {{
+                                        result
+                                        .text_analysis
+                                        .nlp_score
+                                    }}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>
+                                    NLP-фишинг
+                                </span>
+
+                                <strong>
+
+                                    {% if result.text_analysis.nlp_analysis.phishing_probability_percent is not none %}
+
+                                        {{
+                                            result
+                                            .text_analysis
+                                            .nlp_analysis
+                                            .phishing_probability_percent
+                                        }}%
+
+                                    {% else %}
+
+                                        —
+
+                                    {% endif %}
+
+                                </strong>
+                            </div>
+
+                        </div>
+
+                    </section>
+
+                {% else %}
+
+                    <section class="saved-component-section">
+
+                        <h3>
+                            Анализ текста
+                        </h3>
+
+                        <p class="empty-evidence">
+                            Извлекаемый текст
+                            в PDF не обнаружен.
+                        </p>
+
+                    </section>
+
+                {% endif %}
+
+                <section class="saved-component-section">
+
+                    <div class="section-heading">
+
+                        <div>
+
+                            <h3>
+                                URL
+                            </h3>
+
+                            <p class="section-description">
+                                Найденные ссылки проверяются
+                                существующим URL Analyzer.
+                            </p>
+
+                        </div>
+
+                        <span class="version-badge">
+                            {{ result.url_count }} URL
+                        </span>
+
+                    </div>
+
+                    {% if result.urls %}
+
+                        <div class="embedded-url-list">
+
+                            {% for item in result.urls %}
+
+                                <article
+                                    class="
+                                        embedded-url-item
+                                        embedded-url-{{ item.risk_level }}
+                                    "
+                                >
+
+                                    <div class="evidence-heading">
+
+                                        <strong>
+                                            {{ item.hostname }}
+                                        </strong>
+
+                                        <span>
+                                            {{ item.score }}/100
+                                        </span>
+
+                                    </div>
+
+                                    <p>
+                                        {{ item.summary }}
+                                    </p>
+
+                                    <dl class="embedded-url-details">
+
+                                        <div>
+                                            <dt>
+                                                URL
+                                            </dt>
+
+                                            <dd>
+                                                {{
+                                                    item.normalized_url
+                                                }}
+                                            </dd>
+                                        </div>
+
+                                        <div>
+                                            <dt>
+                                                Основной домен
+                                            </dt>
+
+                                            <dd>
+                                                {{
+                                                    item.registered_domain
+                                                }}
+                                            </dd>
+                                        </div>
+
+                                        <div>
+                                            <dt>
+                                                ML
+                                            </dt>
+
+                                            <dd>
+
+                                                {% if item.ml_probability_percent is not none %}
+
+                                                    {{
+                                                        item.ml_probability_percent
+                                                    }}%
+
+                                                {% else %}
+
+                                                    —
+
+                                                {% endif %}
+
+                                            </dd>
+                                        </div>
+
+                                        <div>
+                                            <dt>
+                                                TI
+                                            </dt>
+
+                                            <dd>
+
+                                                {% if item.threat_intelligence_matched %}
+                                                    Совпадение
+                                                {% else %}
+                                                    Нет совпадения
+                                                {% endif %}
+
+                                            </dd>
+                                        </div>
+
+                                    </dl>
+
+                                </article>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% else %}
+
+                        <p class="empty-evidence">
+                            URL в PDF не обнаружены.
+                        </p>
+
+                    {% endif %}
+
+                </section>
+
+            </section>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+{% if latest_job
+      and latest_job.status in ["queued", "running"] %}
+
+<script>
+(function () {
+
+    const jobId =
+        {{ latest_job.id | tojson }};
+
+
+    const progressBar =
+        document.getElementById(
+            "latest-job-progress-bar"
+        );
+
+
+    const progressLabel =
+        document.getElementById(
+            "latest-job-progress-label"
+        );
+
+
+    const stage =
+        document.getElementById(
+            "latest-job-stage"
+        );
+
+
+    async function refreshLatestJob() {
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/v1/my-checks/${jobId}`,
+                    {
+                        credentials:
+                            "same-origin"
+                    }
+                );
+
+
+            if (!response.ok) {
+
+                window.setTimeout(
+                    refreshLatestJob,
+                    3000
+                );
+
+                return;
+
+            }
+
+
+            const data =
+                await response.json();
+
+
+            if (progressBar) {
+
+                progressBar.style.width =
+                    `${data.progress}%`;
+
+            }
+
+
+            if (progressLabel) {
+
+                progressLabel.textContent =
+                    `${data.progress}%`;
+
+            }
+
+
+            if (stage) {
+
+                stage.textContent =
+                    data.current_stage;
+
+            }
+
+
+            if (
+                data.status === "completed"
+                ||
+                data.status === "failed"
+            ) {
+
+                window.location.reload();
+
+                return;
+
+            }
+
+
+            window.setTimeout(
+                refreshLatestJob,
+                1500
+            );
+
+        }
+
+        catch (error) {
+
+            window.setTimeout(
+                refreshLatestJob,
+                3000
+            );
+
+        }
+
+    }
+
+
+    window.setTimeout(
+        refreshLatestJob,
+        1000
+    );
+
+})();
+</script>
+
+{% endif %}
+
+<script src="{{ url_for('static', path='/deep_pdf_ui.js') }}?v=2" defer></script>
+</body>
+</html>

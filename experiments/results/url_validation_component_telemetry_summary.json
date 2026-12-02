@@ -1,0 +1,105 @@
+{
+  "experiment_stage": "T4.3",
+  "created_at_utc": "2026-10-06T18:31:55.237899+00:00",
+  "rows": 400,
+  "completed": 400,
+  "errors": 0,
+  "methodology": {
+    "purpose": "Capture exact nested ML/TI/trust outputs from the current URL Analyzer and compare a rerun with the frozen baseline.",
+    "parameters_changed": false,
+    "final_test_used": false,
+    "baseline_error_groups": "TP/TN/FP/FN at score >= 25"
+  },
+  "rerun_stability": {
+    "score_changed_count": 0,
+    "score_unchanged_count": 400,
+    "max_absolute_score_delta": 0.0,
+    "median_absolute_score_delta": 0.0
+  },
+  "group_summary": {
+    "TP": {
+      "count": 166,
+      "medians": {
+        "baseline_score": 72.0,
+        "rerun_score": 72.0,
+        "heuristic_score": 10.0,
+        "ml_probability": 0.9038403146208172,
+        "ml_threshold": 0.5566318035125732,
+        "ml_risk_score": 78.31155095448759,
+        "ti_risk_score": 100.0,
+        "score_before_trust": 72.0,
+        "trust_adjustment": 0.0
+      },
+      "ml_status_counts": {
+        "available": 166
+      },
+      "ti_status_counts": {
+        "available": 166
+      },
+      "ti_match_count": 52
+    },
+    "TN": {
+      "count": 107,
+      "medians": {
+        "baseline_score": 11.0,
+        "rerun_score": 11.0,
+        "heuristic_score": 0.0,
+        "ml_probability": 0.6259070612631209,
+        "ml_threshold": 0.5566318035125732,
+        "ml_risk_score": 15.624769277403999,
+        "ti_risk_score": null,
+        "score_before_trust": 11.0,
+        "trust_adjustment": 0.0
+      },
+      "ml_status_counts": {
+        "available": 107
+      },
+      "ti_status_counts": {
+        "available": 107
+      },
+      "ti_match_count": 0
+    },
+    "FP": {
+      "count": 93,
+      "medians": {
+        "baseline_score": 32.0,
+        "rerun_score": 32.0,
+        "heuristic_score": 0.0,
+        "ml_probability": 0.7618807843603547,
+        "ml_threshold": 0.5566318035125732,
+        "ml_risk_score": 46.293122166601314,
+        "ti_risk_score": null,
+        "score_before_trust": 32.0,
+        "trust_adjustment": 0.0
+      },
+      "ml_status_counts": {
+        "available": 93
+      },
+      "ti_status_counts": {
+        "available": 93
+      },
+      "ti_match_count": 0
+    },
+    "FN": {
+      "count": 34,
+      "medians": {
+        "baseline_score": 0.0,
+        "rerun_score": 0.0,
+        "heuristic_score": 0.0,
+        "ml_probability": 0.2914773949794755,
+        "ml_threshold": 0.5566318035125732,
+        "ml_risk_score": 0.0,
+        "ti_risk_score": null,
+        "score_before_trust": 0.0,
+        "trust_adjustment": 0.0
+      },
+      "ml_status_counts": {
+        "available": 34
+      },
+      "ti_status_counts": {
+        "available": 34
+      },
+      "ti_match_count": 0
+    }
+  }
+}

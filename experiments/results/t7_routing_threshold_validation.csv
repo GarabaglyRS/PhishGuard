@@ -1,0 +1,6 @@
+﻿threshold,n_all,n_filtered,n_analysis_required,e_compute_percent,n_phishing,n_phishing_analysis_required,n_phishing_filtered,routing_recall_percent,routing_fnr_percent,n_legitimate,n_legitimate_filtered,legitimate_filter_rate_percent
+20,13,1,12,7.69,3,3,0,100.0,0.0,10,1,10.0
+25,13,1,12,7.69,3,3,0,100.0,0.0,10,1,10.0
+30,13,1,12,7.69,3,3,0,100.0,0.0,10,1,10.0
+35,13,10,3,76.92,3,3,0,100.0,0.0,10,10,100.0
+40,13,10,3,76.92,3,3,0,100.0,0.0,10,10,100.0

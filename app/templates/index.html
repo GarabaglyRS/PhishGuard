@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {{ page_title }}
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/styles.css') }}?v=24"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/url_result_dashboard.css') }}?v=1"
+    >
+
+</head>
+
+
+<body>
+
+<main class="page-container">
+
+    {% include "partials/user_header.html" %}
+
+
+    <header class="page-header">
+
+        <p class="project-label">
+            Анализ URL
+        </p>
+
+        <h1>
+            Анализ URL-адреса
+        </h1>
+
+        <p class="page-description">
+
+            Система выполняет нормализацию URL,
+            эвристический и ML-анализ,
+            проверку подмены домена,
+            Threat Intelligence
+            и Google Safe Browsing.
+
+        </p>
+
+    </header>
+
+
+    <!-- ==================================================
+         РАБОЧАЯ ОБЛАСТЬ
+         ================================================== -->
+
+    <section class="analysis-card">
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    Проверка ссылки
+                </h2>
+
+                <p class="section-description">
+                    Введите URL-адрес,
+                    который необходимо проверить.
+                </p>
+
+            </div>
+
+            <span class="version-badge">
+                URL Analyzer 1.5
+            </span>
+
+        </div>
+
+
+        <form
+            method="post"
+            action="/analyze-url"
+            class="url-form"
+        >
+
+            <label for="url">
+                URL-адрес
+            </label>
+
+            <input
+                id="url"
+                name="url"
+                type="text"
+                placeholder="https://example.com"
+                value="{{ submitted_url or '' }}"
+                required
+            >
+
+            <p class="field-help">
+                Можно ввести адрес без https:// —
+                система добавит схему автоматически.
+            </p>
+
+            <button type="submit">
+                Проверить ссылку
+            </button>
+
+        </form>
+
+
+        {% if error %}
+
+            <section class="error-card">
+
+                <h3>
+                    Не удалось проверить URL
+                </h3>
+
+                <p>
+                    {{ error }}
+                </p>
+
+            </section>
+
+        {% endif %}
+
+    </section>
+
+
+    {% if result %}
+
+        {% set normalized =
+            result.get("normalized") or {}
+        %}
+
+        {% set ml =
+            result.get("ml_analysis") or {}
+        %}
+
+        {% set ti =
+            result.get("threat_intelligence") or {}
+        %}
+
+        {% set gsb =
+            result.get("google_safe_browsing")
+            or
+            result.get("safe_browsing")
+            or
+            {}
+        %}
+
+        {% set evidence =
+            result.get("evidence") or []
+        %}
+
+        {% set trust_signals =
+            result.get("trust_signals") or []
+        %}
+
+
+        {% set ml_probability_percent =
+            ml.get("probability_percent")
+        %}
+
+        {% if
+            ml_probability_percent is none
+            and
+            ml.get("probability") is not none
+        %}
+
+            {% set ml_probability_percent =
+                (
+                    ml.get("probability")
+                    * 100
+                )
+                | round(2)
+            %}
+
+        {% endif %}
+
+
+        {% set ml_threshold_percent =
+            ml.get("threshold_percent")
+        %}
+
+        {% if
+            ml_threshold_percent is none
+            and
+            ml.get("threshold") is not none
+        %}
+
+            {% set ml_threshold_percent =
+                (
+                    ml.get("threshold")
+                    * 100
+                )
+                | round(2)
+            %}
+
+        {% endif %}
+
+
+        <!-- ==================================================
+             НОВЫЙ RESULT DASHBOARD
+             ================================================== -->
+
+        <section
+            class="
+                pg-url-dashboard
+                result-{{ result.get('risk_level', 'low') }}
+            "
+        >
+
+            <!-- ==============================================
+                 1. ГЛАВНЫЙ ВЫВОД
+                 ============================================== -->
+
+            <header class="pg-result-hero">
+
+                <div class="pg-result-hero__main">
+
+                    <div class="pg-result-hero__meta">
+
+                        <span class="pg-result-hero__eyebrow">
+                            РЕЗУЛЬТАТ ПРОВЕРКИ
+                        </span>
+
+
+                        <span
+                            class="
+                                pg-risk-status
+                                pg-risk-status--{{ result.get('risk_level', 'low') }}
+                            "
+                        >
+
+                            {% if result.get("risk_level") == "low" %}
+
+                                LOW
+
+                            {% elif result.get("risk_level") == "medium" %}
+
+                                MEDIUM
+
+                            {% else %}
+
+                                HIGH
+
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <h2 class="pg-result-hero__title">
+
+                        {% if result.get("verdict") == "LEGITIMATE" %}
+
+                            Низкий уровень риска
+
+                        {% elif result.get("verdict") == "SUSPICIOUS" %}
+
+                            Ссылка выглядит подозрительно
+
+                        {% elif result.get("verdict") == "PHISHING" %}
+
+                            Высокий риск фишинга
+
+                        {% elif result.get("risk_level") == "low" %}
+
+                            Низкий уровень риска
+
+                        {% elif result.get("risk_level") == "medium" %}
+
+                            Ссылка выглядит подозрительно
+
+                        {% else %}
+
+                            Высокий риск фишинга
+
+                        {% endif %}
+
+                    </h2>
+
+
+                    <p class="pg-result-hero__summary">
+
+                        {{
+                            result.get(
+                                "summary",
+                                "Анализ URL завершён."
+                            )
+                        }}
+
+                    </p>
+
+                </div>
+
+
+                <div class="pg-result-score">
+
+                    <strong>
+                        {{ result.get("score", 0) }}
+                    </strong>
+
+                    <span>
+                        из 100
+                    </span>
+
+                </div>
+
+
+                <div class="pg-result-riskbar">
+
+                    <span
+                        style="
+                            width:
+                            {{ result.get('score', 0) }}%;
+                        "
+                    ></span>
+
+                </div>
+
+            </header>
+
+
+            <!-- ==============================================
+                 2. ОБЩАЯ КАРТИНА
+                 ============================================== -->
+
+            <section class="pg-dashboard-section">
+
+                <div class="pg-dashboard-heading">
+
+                    <div>
+
+                        <span class="pg-dashboard-heading__eyebrow">
+                            ОБЩАЯ КАРТИНА
+                        </span>
+
+                        <h3>
+                            Результаты компонентов анализа
+                        </h3>
+
+                    </div>
+
+                    <p>
+                        Основные результаты собраны вместе,
+                        чтобы оценка проверки читалась
+                        с одного экрана.
+                    </p>
+
+                </div>
+
+
+                <div class="pg-metric-grid">
+
+                    <article class="pg-metric-card">
+
+                        <span class="pg-metric-card__index">
+                            01
+                        </span>
+
+                        <span class="pg-metric-card__label">
+                            Эвристический риск
+                        </span>
+
+                        <strong class="pg-metric-card__value">
+                            {{
+                                result.get(
+                                    "heuristic_score",
+                                    0
+                                )
+                            }}
+                        </strong>
+
+                        <span class="pg-metric-card__caption">
+                            Правила структуры URL
+                        </span>
+
+                    </article>
+
+
+                    <article class="pg-metric-card">
+
+                        <span class="pg-metric-card__index">
+                            02
+                        </span>
+
+                        <span class="pg-metric-card__label">
+                            Риск до whitelist
+                        </span>
+
+                        <strong class="pg-metric-card__value">
+
+                            {{
+                                result.get(
+                                    "score_before_trust",
+                                    result.get("score", 0)
+                                )
+                            }}
+
+                        </strong>
+
+                        <span class="pg-metric-card__caption">
+                            До корректировки доверия
+                        </span>
+
+                    </article>
+
+
+                    <article class="pg-metric-card">
+
+                        <span class="pg-metric-card__index">
+                            03
+                        </span>
+
+                        <span class="pg-metric-card__label">
+                            Корректировка доверия
+                        </span>
+
+                        <strong class="pg-metric-card__value">
+
+                            {{
+                                result.get(
+                                    "trust_adjustment",
+                                    0
+                                )
+                            }}
+
+                        </strong>
+
+                        <span class="pg-metric-card__caption">
+                            Whitelist / trust signals
+                        </span>
+
+                    </article>
+
+
+                    <article class="pg-metric-card pg-metric-card--accent">
+
+                        <span class="pg-metric-card__index">
+                            04
+                        </span>
+
+                        <span class="pg-metric-card__label">
+                            Итоговый риск
+                        </span>
+
+                        <strong class="pg-metric-card__value">
+                            {{ result.get("score", 0) }}
+                        </strong>
+
+                        <span class="pg-metric-card__caption">
+                            Финальная оценка 0–100
+                        </span>
+
+                    </article>
+
+
+                    <article class="pg-metric-card">
+
+                        <span class="pg-metric-card__index">
+                            05
+                        </span>
+
+                        <span class="pg-metric-card__label">
+                            ML-анализ
+                        </span>
+
+                        <strong class="pg-metric-card__value pg-metric-card__value--text">
+
+                            {% if
+                                ml_probability_percent
+                                is not none
+                            %}
+
+                                {{ ml_probability_percent }}%
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </strong>
+
+                        <span class="pg-metric-card__caption">
+
+                            {% if
+                                ml.get("predicted_phishing")
+                                is not none
+                            %}
+
+                                {% if ml.get("predicted_phishing") %}
+
+                                    Подозрительный класс
+
+                                {% else %}
+
+                                    Ниже порога
+
+                                {% endif %}
+
+                            {% elif ml.get("status") %}
+
+                                {{ ml.get("status") }}
+
+                            {% else %}
+
+                                Нет данных
+
+                            {% endif %}
+
+                        </span>
+
+                    </article>
+
+
+                    <article class="pg-metric-card">
+
+                        <span class="pg-metric-card__index">
+                            06
+                        </span>
+
+                        <span class="pg-metric-card__label">
+                            Threat Intelligence
+                        </span>
+
+                        <strong class="pg-metric-card__value pg-metric-card__value--text">
+
+                            {% if
+                                ti.get("matched")
+                                or
+                                result.get(
+                                    "threat_intelligence_matched"
+                                )
+                            %}
+
+                                MATCH
+
+                            {% else %}
+
+                                CLEAR
+
+                            {% endif %}
+
+                        </strong>
+
+                        <span class="pg-metric-card__caption">
+                            {{ ti.get("status", "Нет статуса") }}
+                        </span>
+
+                    </article>
+
+
+                    <article class="pg-metric-card">
+
+                        <span class="pg-metric-card__index">
+                            07
+                        </span>
+
+                        <span class="pg-metric-card__label">
+                            Google Safe Browsing
+                        </span>
+
+                        <strong class="pg-metric-card__value pg-metric-card__value--text">
+
+                            {% if gsb.get("matched") %}
+
+                                MATCH
+
+                            {% elif gsb %}
+
+                                CLEAR
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </strong>
+
+                        <span class="pg-metric-card__caption">
+                            {{ gsb.get("status", "Нет данных") }}
+                        </span>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- ==============================================
+                 3. ПОЧЕМУ ТАК + ОСНОВНЫЕ СВЕДЕНИЯ
+                 ============================================== -->
+
+            <section class="pg-result-overview-grid">
+
+                <!-- WHY -->
+
+                <article class="pg-overview-card">
+
+                    <div class="pg-overview-card__header">
+
+                        <div>
+
+                            <span class="pg-dashboard-heading__eyebrow">
+                                ОБЪЯСНЕНИЕ
+                            </span>
+
+                            <h3>
+                                Почему такой результат
+                            </h3>
+
+                        </div>
+
+
+                        <span class="pg-overview-card__count">
+                            {{ evidence | length }}
+                            признаков
+                        </span>
+
+                    </div>
+
+
+                    {% if evidence %}
+
+                        <div class="pg-reason-list">
+
+                            {% for item in evidence[:4] %}
+
+                                <div
+                                    class="
+                                        pg-reason-item
+                                        pg-reason-item--{{ item.get('severity', 'low') }}
+                                    "
+                                >
+
+                                    <div>
+
+                                        <strong>
+
+                                            {{
+                                                item.get(
+                                                    "title",
+                                                    item.get(
+                                                        "code",
+                                                        "Признак"
+                                                    )
+                                                )
+                                            }}
+
+                                        </strong>
+
+
+                                        {% if item.get("description") %}
+
+                                            <p>
+                                                {{
+                                                    item.get(
+                                                        "description"
+                                                    )
+                                                }}
+                                            </p>
+
+                                        {% endif %}
+
+                                    </div>
+
+
+                                    {% if
+                                        item.get("score")
+                                        is not none
+                                    %}
+
+                                        <span class="pg-reason-item__score">
+                                            +{{ item.get("score") }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+
+                        {% if evidence | length > 4 %}
+
+                            <p class="pg-card-note">
+                                Ещё
+                                {{ (evidence | length) - 4 }}
+                                признаков доступны
+                                в полном отчёте ниже.
+                            </p>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <div class="pg-positive-state">
+
+                            <span>
+                                ✓
+                            </span>
+
+                            <p>
+                                Эвристические правила
+                                не обнаружили явных
+                                признаков риска.
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+
+                    {% if trust_signals %}
+
+                        <div class="pg-trust-preview">
+
+                            <span class="pg-trust-preview__label">
+                                Сигналы доверия
+                            </span>
+
+                            {% for item in trust_signals[:2] %}
+
+                                <div>
+
+                                    <strong>
+                                        {{
+                                            item.get(
+                                                "title",
+                                                item.get(
+                                                    "code",
+                                                    "Сигнал доверия"
+                                                )
+                                            )
+                                        }}
+                                    </strong>
+
+                                    {% if
+                                        item.get(
+                                            "applied_adjustment"
+                                        )
+                                        is not none
+                                    %}
+
+                                        <span>
+                                            {{
+                                                item.get(
+                                                    "applied_adjustment"
+                                                )
+                                            }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+
+                </article>
+
+
+                <!-- MAIN DATA -->
+
+                <article class="pg-overview-card">
+
+                    <div class="pg-overview-card__header">
+
+                        <div>
+
+                            <span class="pg-dashboard-heading__eyebrow">
+                                ОСНОВНЫЕ СВЕДЕНИЯ
+                            </span>
+
+                            <h3>
+                                Данные проверяемого URL
+                            </h3>
+
+                        </div>
+
+                    </div>
+
+
+                    <dl class="pg-key-data">
+
+                        {% if
+                            normalized.get(
+                                "registered_domain"
+                            )
+                        %}
+
+                            <div>
+
+                                <dt>
+                                    Основной домен
+                                </dt>
+
+                                <dd>
+                                    {{
+                                        normalized.get(
+                                            "registered_domain"
+                                        )
+                                    }}
+                                </dd>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        {% if normalized.get("hostname") %}
+
+                            <div>
+
+                                <dt>
+                                    Имя узла
+                                </dt>
+
+                                <dd>
+                                    {{
+                                        normalized.get(
+                                            "hostname"
+                                        )
+                                    }}
+                                </dd>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        {% if normalized.get("scheme") %}
+
+                            <div>
+
+                                <dt>
+                                    Схема
+                                </dt>
+
+                                <dd>
+                                    {{
+                                        normalized.get(
+                                            "scheme"
+                                        )
+                                    }}
+                                </dd>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        {% if
+                            normalized.get(
+                                "subdomain_count"
+                            )
+                            is not none
+                        %}
+
+                            <div>
+
+                                <dt>
+                                    Поддомены
+                                </dt>
+
+                                <dd>
+                                    {{
+                                        normalized.get(
+                                            "subdomain_count"
+                                        )
+                                    }}
+                                </dd>
+
+                            </div>
+
+                        {% endif %}
+
+
+                        <div>
+
+                            <dt>
+                                Internationalized
+                            </dt>
+
+                            <dd>
+
+                                {% if
+                                    normalized.get(
+                                        "is_internationalized"
+                                    )
+                                %}
+
+                                    Да
+
+                                {% else %}
+
+                                    Нет
+
+                                {% endif %}
+
+                            </dd>
+
+                        </div>
+
+
+                        {% if result.get("analyzer_version") %}
+
+                            <div>
+
+                                <dt>
+                                    Версия
+                                </dt>
+
+                                <dd>
+                                    {{
+                                        result.get(
+                                            "analyzer_version"
+                                        )
+                                    }}
+                                </dd>
+
+                            </div>
+
+                        {% endif %}
+
+                    </dl>
+
+
+                    {% if result.get("analysis_id") %}
+
+                        <div class="pg-analysis-id">
+
+                            <span>
+                                ID проверки
+                            </span>
+
+                            <code>
+                                {{ result.get("analysis_id") }}
+                            </code>
+
+                        </div>
+
+                    {% endif %}
+
+                </article>
+
+            </section>
+
+
+            <!-- ==============================================
+                 4. ПОЛНЫЙ ОТЧЁТ
+                 НИ ОДНОГО СТАРОГО РЕЗУЛЬТАТА НЕ УБИРАЕМ
+                 ============================================== -->
+
+            <section class="pg-full-report">
+
+                <div class="pg-dashboard-heading">
+
+                    <div>
+
+                        <span class="pg-dashboard-heading__eyebrow">
+                            ПОЛНЫЙ ОТЧЁТ
+                        </span>
+
+                        <h3>
+                            Подробности анализа
+                        </h3>
+
+                    </div>
+
+                    <p>
+                        Все технические результаты сохранены.
+                        Открывайте только нужный раздел.
+                    </p>
+
+                </div>
+
+
+                <div class="pg-detail-grid">
+
+                    <!-- NORMALIZATION -->
+
+                    <details class="pg-detail-card">
+
+                        <summary>
+
+                            <span class="pg-detail-card__number">
+                                01
+                            </span>
+
+                            <span>
+
+                                <strong>
+                                    Нормализация URL
+                                </strong>
+
+                                <small>
+                                    Адрес, домен, Unicode
+                                    и структура URL
+                                </small>
+
+                            </span>
+
+                            <span class="pg-detail-card__arrow">
+                                ↓
+                            </span>
+
+                        </summary>
+
+
+                        <div class="pg-detail-card__body">
+
+                            <dl class="pg-detail-list">
+
+                                {% if result.get("input_url") %}
+
+                                    <div>
+
+                                        <dt>
+                                            Исходный URL
+                                        </dt>
+
+                                        <dd>
+                                            {{
+                                                result.get(
+                                                    "input_url"
+                                                )
+                                            }}
+                                        </dd>
+
+                                    </div>
+
+                                {% endif %}
+
+
+                                {% if
+                                    normalized.get(
+                                        "normalized_url"
+                                    )
+                                %}
+
+                                    <div>
+
+                                        <dt>
+                                            Нормализованный URL
+                                        </dt>
+
+                                        <dd>
+                                            {{
+                                                normalized.get(
+                                                    "normalized_url"
+                                                )
+                                            }}
+                                        </dd>
+
+                                    </div>
+
+                                {% endif %}
+
+
+                                {% if normalized.get("hostname") %}
+
+                                    <div>
+
+                                        <dt>
+                                            Техническое имя узла
+                                        </dt>
+
+                                        <dd>
+                                            {{
+                                                normalized.get(
+                                                    "hostname"
+                                                )
+                                            }}
+                                        </dd>
+
+                                    </div>
+
+                                {% endif %}
+
+
+                                {% if
+                                    normalized.get(
+                                        "is_internationalized"
+                                    )
+                                %}
+
+                                    <div>
+
+                                        <dt>
+                                            Читаемое имя узла
+                                        </dt>
+
+                                        <dd>
+                                            {{
+                                                normalized.get(
+                                                    "unicode_hostname"
+                                                )
+                                            }}
+                                        </dd>
+
+                                    </div>
+
+
+                                    <div>
+
+                                        <dt>
+                                            Использованные алфавиты
+                                        </dt>
+
+                                        <dd>
+                                            {{
+                                                normalized
+                                                .get(
+                                                    "scripts",
+                                                    []
+                                                )
+                                                | join(", ")
+                                            }}
+                                        </dd>
+
+                                    </div>
+
+
+                                    <div>
+
+                                        <dt>
+                                            Смешение алфавитов
+                                        </dt>
+
+                                        <dd>
+
+                                            {% if
+                                                normalized.get(
+                                                    "has_mixed_scripts"
+                                                )
+                                            %}
+
+                                                Да — требуется
+                                                повышенное внимание
+
+                                            {% else %}
+
+                                                Нет
+
+                                            {% endif %}
+
+                                        </dd>
+
+                                    </div>
+
+                                {% endif %}
+
+
+                                {% if
+                                    normalized.get(
+                                        "registered_domain"
+                                    )
+                                %}
+
+                                    <div>
+
+                                        <dt>
+                                            Основной домен
+                                        </dt>
+
+                                        <dd>
+                                            {{
+                                                normalized.get(
+                                                    "registered_domain"
+                                                )
+                                            }}
+                                        </dd>
+
+                                    </div>
+
+                                {% endif %}
+
+
+                                {% if normalized.get("scheme") %}
+
+                                    <div>
+
+                                        <dt>
+                                            Схема
+                                        </dt>
+
+                                        <dd>
+                                            {{
+                                                normalized.get(
+                                                    "scheme"
+                                                )
+                                            }}
+                                        </dd>
+
+                                    </div>
+
+                                {% endif %}
+
+
+                                {% if
+                                    normalized.get(
+                                        "subdomain_count"
+                                    )
+                                    is not none
+                                %}
+
+                                    <div>
+
+                                        <dt>
+                                            Количество поддоменов
+                                        </dt>
+
+                                        <dd>
+                                            {{
+                                                normalized.get(
+                                                    "subdomain_count"
+                                                )
+                                            }}
+                                        </dd>
+
+                                    </div>
+
+                                {% endif %}
+
+                            </dl>
+
+                        </div>
+
+                    </details>
+
+
+                    <!-- ML -->
+
+                    <details class="pg-detail-card">
+
+                        <summary>
+
+                            <span class="pg-detail-card__number">
+                                02
+                            </span>
+
+                            <span>
+
+                                <strong>
+                                    ML-анализ URL
+                                </strong>
+
+                                <small>
+                                    Вероятность,
+                                    порог и решение модели
+                                </small>
+
+                            </span>
+
+                            <span class="pg-detail-card__arrow">
+                                ↓
+                            </span>
+
+                        </summary>
+
+
+                        <div class="pg-detail-card__body">
+
+                            <div class="pg-inline-status">
+
+                                <span>
+                                    Статус модели
+                                </span>
+
+                                <strong>
+                                    {{
+                                        ml.get(
+                                            "status",
+                                            "Недоступно"
+                                        )
+                                    }}
+                                </strong>
+
+                            </div>
+
+
+                            <div class="pg-detail-metrics">
+
+                                <div>
+
+                                    <span>
+                                        Вероятность ML
+                                    </span>
+
+                                    <strong>
+
+                                        {% if
+                                            ml_probability_percent
+                                            is not none
+                                        %}
+
+                                            {{
+                                                ml_probability_percent
+                                            }}%
+
+                                        {% else %}
+
+                                            Недоступно
+
+                                        {% endif %}
+
+                                    </strong>
+
+                                </div>
+
+
+                                <div>
+
+                                    <span>
+                                        Порог модели
+                                    </span>
+
+                                    <strong>
+
+                                        {% if
+                                            ml_threshold_percent
+                                            is not none
+                                        %}
+
+                                            {{
+                                                ml_threshold_percent
+                                            }}%
+
+                                        {% else %}
+
+                                            —
+
+                                        {% endif %}
+
+                                    </strong>
+
+                                </div>
+
+
+                                <div>
+
+                                    <span>
+                                        Решение ML
+                                    </span>
+
+                                    <strong>
+
+                                        {% if
+                                            ml.get(
+                                                "predicted_phishing"
+                                            )
+                                            is not none
+                                        %}
+
+                                            {% if
+                                                ml.get(
+                                                    "predicted_phishing"
+                                                )
+                                            %}
+
+                                                Подозрительный класс
+
+                                            {% else %}
+
+                                                Ниже порога
+
+                                            {% endif %}
+
+                                        {% else %}
+
+                                            —
+
+                                        {% endif %}
+
+                                    </strong>
+
+                                </div>
+
+                            </div>
+
+
+                            {% if ml.get("message") %}
+
+                                <p class="pg-detail-message">
+                                    {{ ml.get("message") }}
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+                    </details>
+
+
+                    <!-- TI -->
+
+                    <details class="pg-detail-card">
+
+                        <summary>
+
+                            <span class="pg-detail-card__number">
+                                03
+                            </span>
+
+                            <span>
+
+                                <strong>
+                                    Threat Intelligence
+                                </strong>
+
+                                <small>
+                                    Индикаторы компрометации
+                                    и репутация
+                                </small>
+
+                            </span>
+
+                            <span class="pg-detail-card__arrow">
+                                ↓
+                            </span>
+
+                        </summary>
+
+
+                        <div class="pg-detail-card__body">
+
+                            <div class="pg-inline-status">
+
+                                <span>
+                                    Статус
+                                </span>
+
+                                <strong>
+                                    {{
+                                        ti.get(
+                                            "status",
+                                            "Нет данных"
+                                        )
+                                    }}
+                                </strong>
+
+                            </div>
+
+
+                            <div class="pg-detail-metrics">
+
+                                <div>
+
+                                    <span>
+                                        Совпадение
+                                    </span>
+
+                                    <strong>
+
+                                        {% if
+                                            ti.get("matched")
+                                            or
+                                            result.get(
+                                                "threat_intelligence_matched"
+                                            )
+                                        %}
+
+                                            Обнаружено
+
+                                        {% else %}
+
+                                            Нет
+
+                                        {% endif %}
+
+                                    </strong>
+
+                                </div>
+
+
+                                {% if
+                                    ti.get("risk_score")
+                                    is not none
+                                %}
+
+                                    <div>
+
+                                        <span>
+                                            TI-риск
+                                        </span>
+
+                                        <strong>
+                                            {{
+                                                ti.get(
+                                                    "risk_score"
+                                                )
+                                            }}
+                                        </strong>
+
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+
+                            {% if ti.get("message") %}
+
+                                <p class="pg-detail-message">
+                                    {{ ti.get("message") }}
+                                </p>
+
+                            {% endif %}
+
+
+                            {% if ti.get("matches") %}
+
+                                <div class="pg-detail-evidence">
+
+                                    {% for match
+                                          in ti.get(
+                                              "matches",
+                                              []
+                                          ) %}
+
+                                        <article>
+
+                                            <strong>
+
+                                                {{
+                                                    match.get(
+                                                        "source",
+                                                        match.get(
+                                                            "provider",
+                                                            "Threat Intelligence"
+                                                        )
+                                                    )
+                                                }}
+
+                                            </strong>
+
+
+                                            {% if
+                                                match.get(
+                                                    "description"
+                                                )
+                                            %}
+
+                                                <p>
+                                                    {{
+                                                        match.get(
+                                                            "description"
+                                                        )
+                                                    }}
+                                                </p>
+
+                                            {% endif %}
+
+                                        </article>
+
+                                    {% endfor %}
+
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    </details>
+
+
+                    <!-- GSB -->
+
+                    <details class="pg-detail-card">
+
+                        <summary>
+
+                            <span class="pg-detail-card__number">
+                                04
+                            </span>
+
+                            <span>
+
+                                <strong>
+                                    Google Safe Browsing
+                                </strong>
+
+                                <small>
+                                    Известная вредоносная
+                                    и фишинговая активность
+                                </small>
+
+                            </span>
+
+                            <span class="pg-detail-card__arrow">
+                                ↓
+                            </span>
+
+                        </summary>
+
+
+                        <div class="pg-detail-card__body">
+
+                            <div class="pg-inline-status">
+
+                                <span>
+                                    Статус
+                                </span>
+
+                                <strong>
+                                    {{
+                                        gsb.get(
+                                            "status",
+                                            "Нет данных"
+                                        )
+                                    }}
+                                </strong>
+
+                            </div>
+
+
+                            {% if gsb %}
+
+                                <div class="pg-detail-metrics">
+
+                                    <div>
+
+                                        <span>
+                                            Совпадение
+                                        </span>
+
+                                        <strong>
+
+                                            {% if gsb.get("matched") %}
+
+                                                Обнаружено
+
+                                            {% else %}
+
+                                                Нет
+
+                                            {% endif %}
+
+                                        </strong>
+
+                                    </div>
+
+
+                                    {% if
+                                        gsb.get("risk_score")
+                                        is not none
+                                    %}
+
+                                        <div>
+
+                                            <span>
+                                                GSB-риск
+                                            </span>
+
+                                            <strong>
+                                                {{
+                                                    gsb.get(
+                                                        "risk_score"
+                                                    )
+                                                }}
+                                            </strong>
+
+                                        </div>
+
+                                    {% endif %}
+
+                                </div>
+
+
+                                {% if gsb.get("message") %}
+
+                                    <p class="pg-detail-message">
+                                        {{ gsb.get("message") }}
+                                    </p>
+
+                                {% endif %}
+
+
+                                {% if gsb.get("matches") %}
+
+                                    <div class="pg-detail-evidence">
+
+                                        {% for match
+                                              in gsb.get(
+                                                  "matches",
+                                                  []
+                                              ) %}
+
+                                            <article>
+
+                                                <strong>
+
+                                                    {{
+                                                        match.get(
+                                                            "description",
+                                                            match.get(
+                                                                "category",
+                                                                "Совпадение Google Safe Browsing"
+                                                            )
+                                                        )
+                                                    }}
+
+                                                </strong>
+
+                                            </article>
+
+                                        {% endfor %}
+
+                                    </div>
+
+                                {% endif %}
+
+
+                            {% else %}
+
+                                <p class="pg-detail-message">
+                                    Данные Google Safe Browsing
+                                    для этой проверки отсутствуют.
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+                    </details>
+
+
+                    <!-- EVIDENCE -->
+
+                    <details class="pg-detail-card">
+
+                        <summary>
+
+                            <span class="pg-detail-card__number">
+                                05
+                            </span>
+
+                            <span>
+
+                                <strong>
+                                    Все обнаруженные признаки
+                                </strong>
+
+                                <small>
+                                    Полный список evidence
+                                    и начисленных баллов
+                                </small>
+
+                            </span>
+
+                            <span class="pg-detail-card__arrow">
+                                ↓
+                            </span>
+
+                        </summary>
+
+
+                        <div class="pg-detail-card__body">
+
+                            {% if evidence %}
+
+                                <div class="pg-detail-evidence">
+
+                                    {% for item in evidence %}
+
+                                        <article
+                                            class="
+                                                pg-detail-evidence__item
+                                                pg-detail-evidence__item--{{ item.get('severity', 'low') }}
+                                            "
+                                        >
+
+                                            <div>
+
+                                                <strong>
+
+                                                    {{
+                                                        item.get(
+                                                            "title",
+                                                            item.get(
+                                                                "code",
+                                                                "Признак"
+                                                            )
+                                                        )
+                                                    }}
+
+                                                </strong>
+
+
+                                                {% if item.get("description") %}
+
+                                                    <p>
+                                                        {{
+                                                            item.get(
+                                                                "description"
+                                                            )
+                                                        }}
+                                                    </p>
+
+                                                {% endif %}
+
+
+                                                {% if item.get("code") %}
+
+                                                    <code>
+                                                        {{ item.get("code") }}
+                                                    </code>
+
+                                                {% endif %}
+
+                                            </div>
+
+
+                                            {% if
+                                                item.get("score")
+                                                is not none
+                                            %}
+
+                                                <span>
+                                                    +{{ item.get("score") }}
+                                                </span>
+
+                                            {% endif %}
+
+                                        </article>
+
+                                    {% endfor %}
+
+                                </div>
+
+
+                            {% else %}
+
+                                <div class="pg-positive-state">
+
+                                    <span>
+                                        ✓
+                                    </span>
+
+                                    <p>
+                                        Эвристические правила
+                                        не обнаружили явных
+                                        признаков риска.
+                                    </p>
+
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    </details>
+
+
+                    <!-- TRUST -->
+
+                    <details class="pg-detail-card">
+
+                        <summary>
+
+                            <span class="pg-detail-card__number">
+                                06
+                            </span>
+
+                            <span>
+
+                                <strong>
+                                    Сигналы доверия
+                                </strong>
+
+                                <small>
+                                    Whitelist и применённые
+                                    корректировки риска
+                                </small>
+
+                            </span>
+
+                            <span class="pg-detail-card__arrow">
+                                ↓
+                            </span>
+
+                        </summary>
+
+
+                        <div class="pg-detail-card__body">
+
+                            {% if trust_signals %}
+
+                                <div class="pg-detail-evidence">
+
+                                    {% for item in trust_signals %}
+
+                                        <article class="pg-trust-detail">
+
+                                            <div>
+
+                                                <strong>
+
+                                                    {{
+                                                        item.get(
+                                                            "title",
+                                                            item.get(
+                                                                "code",
+                                                                "Сигнал доверия"
+                                                            )
+                                                        )
+                                                    }}
+
+                                                </strong>
+
+
+                                                {% if item.get("description") %}
+
+                                                    <p>
+                                                        {{
+                                                            item.get(
+                                                                "description"
+                                                            )
+                                                        }}
+                                                    </p>
+
+                                                {% endif %}
+
+
+                                                {% if
+                                                    item.get(
+                                                        "base_adjustment"
+                                                    )
+                                                    is not none
+                                                %}
+
+                                                    <p class="pg-trust-policy">
+
+                                                        Базовая корректировка:
+                                                        {{
+                                                            item.get(
+                                                                "base_adjustment"
+                                                            )
+                                                        }}.
+
+                                                        Применено:
+                                                        {{
+                                                            item.get(
+                                                                "applied_adjustment",
+                                                                0
+                                                            )
+                                                        }}.
+
+                                                    </p>
+
+                                                {% endif %}
+
+
+                                                {% if item.get("code") %}
+
+                                                    <code>
+                                                        {{ item.get("code") }}
+                                                    </code>
+
+                                                {% endif %}
+
+                                            </div>
+
+
+                                            {% if
+                                                item.get(
+                                                    "applied_adjustment"
+                                                )
+                                                is not none
+                                            %}
+
+                                                <span>
+                                                    {{
+                                                        item.get(
+                                                            "applied_adjustment"
+                                                        )
+                                                    }}
+                                                </span>
+
+                                            {% endif %}
+
+                                        </article>
+
+                                    {% endfor %}
+
+                                </div>
+
+
+                            {% else %}
+
+                                <p class="pg-detail-message">
+                                    Для этой проверки
+                                    сигналы доверия
+                                    не применялись.
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+                    </details>
+
+                </div>
+
+            </section>
+
+        </section>
+
+    {% endif %}
+
+
+    <div
+        class="latest-check-slot"
+        data-latest-check-type="url"
+    ></div>
+
+</main>
+
+</body>
+
+</html>

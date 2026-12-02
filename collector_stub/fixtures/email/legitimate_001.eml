@@ -1,0 +1,16 @@
+Date: Sat, 12 Sep 2026 10:00:00 +0300
+From: Ivan Petrov <ivan.petrov@company.test>
+To: employee@company.test
+Message-ID: <legitimate-001@company.test>
+Subject: Совещание отдела
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Authentication-Results: mail.company.test; spf=pass smtp.mailfrom=company.test; dkim=pass header.d=company.test; dmarc=pass header.from=company.test
+
+Добрый день.
+
+Напоминаю, что совещание отдела состоится сегодня в 15:00.
+Материалы находятся на внутреннем корпоративном портале.
+
+С уважением,
+Иван

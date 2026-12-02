@@ -1,0 +1,99 @@
+{
+  "experiment_stage": "T3.1",
+  "created_at_utc": "2026-10-06T16:18:34.944534+00:00",
+  "random_seed": 42,
+  "methodology": {
+    "class_balance": "Equal phishing/legitimate counts inside each split.",
+    "grouping": "One selected URL per registered_domain.",
+    "split_isolation": "registered_domain groups cannot appear in both validation and final_test.",
+    "training_contamination_control": "All registered domains present in the previous URL ML clean dataset are removed before experimental sampling.",
+    "cross_label_conflict_control": "A registered domain occurring in both PhishTank and Tranco candidate pools is removed from both classes.",
+    "final_test_rule": "Do not use final_test to tune thresholds, weights, bonuses, or policies."
+  },
+  "requested_counts": {
+    "validation_per_class": 200,
+    "final_test_per_class": 300,
+    "total_per_class": 500
+  },
+  "training_dataset": {
+    "status": "checked",
+    "path": "D:\\phishing-analysis-system\\data\\processed\\url_dataset_clean.csv",
+    "rows": 446356,
+    "unique_registered_domains": 132812,
+    "sha256": "923296933765d73e4bc77f9337044c477a90b5ab434399784adbda7df65b90aa"
+  },
+  "phishtank": {
+    "path": "D:\\phishing-analysis-system\\experiments\\data\\raw\\phishtank_verified.csv",
+    "sha256": "f566098f7a4b34f8285288e2bc49f5a8d2d7ff3abad1fad3ed204ed67e819ed3",
+    "input_rows": 71098,
+    "verified_rows": 71098,
+    "unique_normalized_urls": 69937,
+    "exact_duplicate_urls_removed": 345,
+    "rows_sharing_registered_domain": 56096,
+    "unique_registered_domains_before_exclusions": 13841,
+    "rejected_rows": 816,
+    "rejection_reasons": {
+      "normalization: Обнаружено несколько склеенных URL.": 776,
+      "normalization: Домен содержит недопустимые символы.": 23,
+      "normalization: Поле должно содержать только один URL без пробелов и переносов строк.": 8,
+      "normalization: URL слишком длинный. Допустимо не более 2048 символов.": 5,
+      "normalization: URL содержит обратный слеш. Используйте символ /.": 3,
+      "normalization: Часть домена не может заканчиваться дефисом.": 1
+    }
+  },
+  "tranco": {
+    "path": "D:\\phishing-analysis-system\\experiments\\data\\raw\\tranco.csv",
+    "sha256": "d34e066308563cc53fe0cea00103abe7b896f0bfc7f73bc241e57a9dc2cd4bd1",
+    "valid_rows_seen": 1000000,
+    "malformed_rows": 0,
+    "reservoir_pool_size": 50000,
+    "unique_registered_domains_before_exclusions": 50000,
+    "rejected_sampled_rows": 0,
+    "rejection_reasons": {},
+    "construction": "Each legitimate sample is a root HTTPS URL constructed from a Tranco domain."
+  },
+  "exclusions": {
+    "phishing_domains_seen_in_training_removed": 231,
+    "legitimate_domains_seen_in_training_removed": 1147,
+    "cross_label_domains_removed_from_both_classes": 43
+  },
+  "remaining_candidate_domains": {
+    "phishing": 13567,
+    "legitimate": 48810
+  },
+  "integrity_checks": {
+    "validation_rows": 400,
+    "validation_label_counts": {
+      "legitimate": 200,
+      "phishing": 200
+    },
+    "validation_unique_domains": 400,
+    "final_test_rows": 600,
+    "final_test_label_counts": {
+      "phishing": 300,
+      "legitimate": 300
+    },
+    "final_test_unique_domains": 600,
+    "registered_domain_overlap_between_splits": 0,
+    "exact_url_overlap_between_splits": 0,
+    "conflicting_labels_by_domain": 0
+  },
+  "outputs": {
+    "validation": {
+      "path": "D:\\phishing-analysis-system\\experiments\\data\\prepared\\url_validation.csv",
+      "sha256": "9b4ff93ff9aebc3f2a6edd661eb5a7bb332e8b1900caf6c28c7dadfa30b265a5"
+    },
+    "final_test": {
+      "path": "D:\\phishing-analysis-system\\experiments\\data\\prepared\\url_final_test.csv",
+      "sha256": "7237d8456d7f440500135617117c881fb4bbe897d41f05b53bf255fcd898db69"
+    },
+    "manifest": {
+      "path": "D:\\phishing-analysis-system\\experiments\\data\\manifests\\url_dataset_manifest.csv",
+      "sha256": "aee8e51dc9ee8f9ffb325d0f6e57d6db98a9e99e9a68552e910335fb91368ccc"
+    }
+  },
+  "important_notes": [
+    "The Tranco legitimate class in this first URL dataset consists of root HTTPS URLs. Before the ultimate system-level final experiment, legitimate URLs should also be supplemented with links extracted from legitimate email/corporate-like corpora.",
+    "Preparing final_test does not authorize inspecting or tuning on its model results. Use validation first."
+  ]
+}

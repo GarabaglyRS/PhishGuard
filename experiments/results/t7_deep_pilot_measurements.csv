@@ -1,0 +1,5 @@
+﻿scenario,iteration,page_count,extracted_text_length,candidate_fragment_count,selected_fragment_count,status,decision,risk_score,inspect_ms,parse_ms,deep_nlp_ms,model_inference_seconds,total_ms
+small_pdf_1_page,1,1,747,1,1,available,uncertain,23,0.3468,25.3221,7223.8178,7.223163699964061,7249.4895
+document19_pdf_19_pages,1,19,8601,14,4,available,uncertain,37,0.6166,246.8868,75560.0776,75.55382460000692,75807.5825
+small_pdf_1_page,2,1,747,1,1,available,uncertain,23,0.3017,29.6291,7564.769,7.5644198000081815,7594.7017
+document19_pdf_19_pages,2,19,8601,14,4,available,uncertain,37,0.5503,253.984,78285.8862,78.27630979998503,78540.4218

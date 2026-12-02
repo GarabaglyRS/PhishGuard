@@ -1,0 +1,31 @@
+{
+  "input_path": "C:\\phishing-analysis-system\\data\\raw\\dataset.csv",
+  "output_path": "C:\\phishing-analysis-system\\data\\processed\\url_dataset_clean.csv",
+  "input_rows": 450176,
+  "accepted_before_deduplication": 446673,
+  "unknown_labels": 0,
+  "rejected_url_rows": 3503,
+  "rejection_reasons": {
+    "URL содержит обратный слеш. Используйте символ /.": 1590,
+    "Обнаружено несколько склеенных URL.": 1302,
+    "Поле должно содержать только один URL без пробелов и переносов строк.": 521,
+    "Поддерживаются только HTTP- и HTTPS-ссылки.": 43,
+    "Домен содержит недопустимые символы.": 39,
+    "Домен содержит недопустимые или повреждённые Unicode-символы.": 4,
+    "В URL отсутствует доменное имя или IP-адрес.": 2,
+    "URL слишком длинный. Допустимо не более 2048 символов.": 1,
+    "Не удалось разобрать структуру URL.": 1
+  },
+  "conflicting_normalized_urls_removed": 0,
+  "duplicate_normalized_urls_removed": 317,
+  "final_rows": 446356,
+  "unique_registered_domains": 132812,
+  "label_distribution": {
+    "0": 345579,
+    "1": 100777
+  },
+  "https_share_by_label": {
+    "0": 1.0,
+    "1": 0.062921
+  }
+}

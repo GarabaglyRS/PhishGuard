@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {{ page_title }}
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/styles.css') }}?v=22"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/my_checks_dashboard.css') }}?v=2"
+    >
+
+</head>
+
+
+<body>
+
+<main class="page-container">
+
+    {% include "partials/user_header.html" %}
+
+
+    <header class="page-header">
+
+        <p class="project-label">
+            История пользователя
+        </p>
+
+        <h1>
+            Мои проверки
+        </h1>
+
+        <p class="page-description">
+
+            Здесь собраны результаты ручных проверок.
+
+            Fast и Deep одного документа
+            отображаются вместе,
+            чтобы не воспринимались
+            как две независимые проверки.
+
+        </p>
+
+    </header>
+
+
+    {% if jobs %}
+
+        <section class="pg-checks-workspace">
+
+            <div class="pg-checks-heading">
+
+                <div>
+
+                    <span class="pg-checks-heading__eyebrow">
+                        ИСТОРИЯ АНАЛИЗА
+                    </span>
+
+                    <h2>
+                        Последние проверки
+                    </h2>
+
+                </div>
+
+            </div>
+
+
+            <div class="pg-checks-mode-help">
+
+                <div>
+
+                    <strong>
+                        Обычная
+                    </strong>
+
+                    <span>
+                        Комплексная проверка
+                        URL, текста или письма.
+                    </span>
+
+                </div>
+
+
+                <div>
+
+                    <strong>
+                        Fast
+                    </strong>
+
+                    <span>
+                        Быстрая статическая проверка
+                        структуры, текста и URL документа.
+                    </span>
+
+                </div>
+
+
+                <div>
+
+                    <strong>
+                        Deep
+                    </strong>
+
+                    <span>
+                        Дополнительный углублённый
+                        анализ текста документа.
+
+                        Его балл не складывается
+                        с Fast.
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="pg-check-grid">
+
+                {% for job in jobs %}
+
+                    {% if job.mode != "deep" %}
+
+                        {% set display_risk =
+                            job.result_risk_level
+                        %}
+
+                        {% if
+                            not display_risk
+                            and
+                            job.result_score
+                            is not none
+                        %}
+
+                            {% if job.result_score >= 60 %}
+
+                                {% set display_risk = "high" %}
+
+                            {% elif job.result_score >= 25 %}
+
+                                {% set display_risk = "medium" %}
+
+                            {% else %}
+
+                                {% set display_risk = "low" %}
+
+                            {% endif %}
+
+                        {% endif %}
+
+
+                        <article
+                            class="
+                                pg-check-card
+
+                                {% if display_risk %}
+                                    pg-check-card--{{ display_risk }}
+                                {% endif %}
+                            "
+                        >
+
+                            <div class="pg-check-card__top">
+
+                                <div class="pg-check-type">
+
+                                    <span class="pg-check-type__icon">
+
+                                        {% if job.analysis_type == "url" %}
+
+                                            ↗
+
+                                        {% elif job.analysis_type == "text" %}
+
+                                            T
+
+                                        {% elif job.analysis_type == "email" %}
+
+                                            @
+
+                                        {% else %}
+
+                                            ▱
+
+                                        {% endif %}
+
+                                    </span>
+
+
+                                    <div>
+
+                                        <span class="pg-check-type__caption">
+                                            Проверка
+                                        </span>
+
+                                        <strong>
+
+                                            {% if job.analysis_type == "url" %}
+
+                                                URL
+
+                                            {% elif job.analysis_type == "text" %}
+
+                                                Текст
+
+                                            {% elif job.analysis_type == "email" %}
+
+                                                Письмо
+
+                                            {% elif job.analysis_type == "file" %}
+
+                                                Файл
+
+                                            {% else %}
+
+                                                {{ job.analysis_type }}
+
+                                            {% endif %}
+
+                                        </strong>
+
+                                    </div>
+
+                                </div>
+
+
+                                <span
+                                    class="
+                                        pg-mode-badge
+
+                                        {% if job.mode == 'fast' %}
+                                            pg-mode-badge--fast
+                                        {% endif %}
+                                    "
+                                >
+
+                                    {% if job.mode == "fast" %}
+
+                                        Fast
+
+                                    {% else %}
+
+                                        Обычная
+
+                                    {% endif %}
+
+                                </span>
+
+                            </div>
+
+
+                            <p class="pg-check-description">
+
+                                {% if job.analysis_type == "url" %}
+
+                                    Структура ссылки,
+                                    репутация домена
+                                    и внешние источники угроз.
+
+                                {% elif job.analysis_type == "text" %}
+
+                                    Манипулятивные формулировки,
+                                    NLP и найденные ссылки.
+
+                                {% elif job.analysis_type == "email" %}
+
+                                    Заголовки,
+                                    текст, ссылки
+                                    и вложения письма.
+
+                                {% elif job.analysis_type == "file" %}
+
+                                    Структура документа,
+                                    текст и найденные ссылки.
+
+                                {% endif %}
+
+                            </p>
+
+
+                            <div class="pg-check-card__body">
+
+                                {% if job.result_score is not none %}
+
+                                    <div class="pg-check-score">
+
+                                        <strong>
+                                            {{ job.result_score }}
+                                        </strong>
+
+                                        <span>
+                                            /100
+                                        </span>
+
+                                    </div>
+
+
+                                    <span
+                                        class="
+                                            pg-check-risk
+                                            pg-check-risk--{{ display_risk }}
+                                        "
+                                    >
+
+                                        {% if display_risk == "low" %}
+
+                                            LOW
+
+                                        {% elif display_risk == "medium" %}
+
+                                            MEDIUM
+
+                                        {% else %}
+
+                                            HIGH
+
+                                        {% endif %}
+
+                                    </span>
+
+
+                                {% elif job.status == "running" %}
+
+                                    <div class="pg-check-progress-value">
+                                        {{ job.progress }}%
+                                    </div>
+
+
+                                {% elif job.status == "queued" %}
+
+                                    <div class="pg-check-progress-value">
+                                        …
+                                    </div>
+
+
+                                {% else %}
+
+                                    <div class="pg-check-progress-value">
+                                        —
+                                    </div>
+
+                                {% endif %}
+
+
+                                <div class="pg-check-status">
+
+                                    {% if job.status == "queued" %}
+
+                                        <span class="pg-status-dot pg-status-dot--queued"></span>
+
+                                        В очереди
+
+                                    {% elif job.status == "running" %}
+
+                                        <span class="pg-status-dot pg-status-dot--running"></span>
+
+                                        Выполняется
+
+                                    {% elif job.status == "completed" %}
+
+                                        <span class="pg-status-dot pg-status-dot--completed"></span>
+
+                                        Завершено
+
+                                    {% else %}
+
+                                        <span class="pg-status-dot pg-status-dot--failed"></span>
+
+                                        Ошибка
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+
+                            {# =====================================
+                               DEEP CHILDREN
+                               ===================================== #}
+
+                            {% for deep_job in jobs %}
+
+                                {% if
+                                    deep_job.mode == "deep"
+                                    and
+                                    deep_job.parent_job_id == job.id
+                                %}
+
+                                    {% set deep_risk =
+                                        deep_job.result_risk_level
+                                    %}
+
+                                    {% if
+                                        not deep_risk
+                                        and
+                                        deep_job.result_score
+                                        is not none
+                                    %}
+
+                                        {% if deep_job.result_score >= 60 %}
+
+                                            {% set deep_risk = "high" %}
+
+                                        {% elif deep_job.result_score >= 25 %}
+
+                                            {% set deep_risk = "medium" %}
+
+                                        {% else %}
+
+                                            {% set deep_risk = "low" %}
+
+                                        {% endif %}
+
+                                    {% endif %}
+
+
+                                    <div class="pg-check-deep">
+
+                                        <div class="pg-check-deep__header">
+
+                                            <div>
+
+                                                <span>
+                                                    ДОПОЛНИТЕЛЬНАЯ ПРОВЕРКА
+                                                </span>
+
+                                                <strong>
+                                                    Deep Analysis
+                                                </strong>
+
+                                            </div>
+
+
+                                            <span class="pg-mode-badge pg-mode-badge--deep">
+                                                Deep
+                                            </span>
+
+                                        </div>
+
+
+                                        <p>
+
+                                            Углублённый семантический
+                                            анализ выбранных фрагментов.
+
+                                            Этот результат не складывается
+                                            с Fast Risk.
+
+                                        </p>
+
+
+                                        <div class="pg-check-deep__result">
+
+                                            {% if deep_job.result_score is not none %}
+
+                                                <span
+                                                    class="
+                                                        history-risk
+                                                        history-risk-{{ deep_risk }}
+                                                    "
+                                                >
+                                                    {{ deep_job.result_score }}/100
+                                                </span>
+
+                                            {% elif deep_job.status == "running" %}
+
+                                                <span>
+                                                    {{ deep_job.progress }}%
+                                                </span>
+
+                                            {% else %}
+
+                                                <span>
+                                                    {{ deep_job.status }}
+                                                </span>
+
+                                            {% endif %}
+
+
+                                            <a
+                                                href="/my-checks/{{ deep_job.id }}"
+                                            >
+                                                Открыть Deep →
+                                            </a>
+
+                                        </div>
+
+                                    </div>
+
+                                {% endif %}
+
+                            {% endfor %}
+
+
+                            <div class="pg-check-card__meta">
+
+                                <div>
+
+                                    <span>
+                                        Локальное время
+                                    </span>
+
+                                    <strong>
+
+                                        <time
+                                            data-utc-datetime="{{ job.created_at.strftime('%Y-%m-%dT%H:%M:%S') }}Z"
+                                        >
+
+                                            {{
+                                                job.created_at.strftime(
+                                                    "%d.%m.%Y %H:%M"
+                                                )
+                                            }}
+                                            UTC
+
+                                        </time>
+
+                                    </strong>
+
+                                </div>
+
+
+                                <div>
+
+                                    <span>
+                                        ID
+                                    </span>
+
+                                    <code>
+                                        {{ job.id }}
+                                    </code>
+
+                                </div>
+
+                            </div>
+
+
+                            <div class="pg-check-card__actions">
+
+                                <a
+                                    href="/my-checks/{{ job.id }}"
+                                    class="pg-check-open"
+                                >
+
+                                    {% if job.status in ["queued", "running"] %}
+
+                                        Следить за анализом
+
+                                    {% else %}
+
+                                        Открыть результат
+
+                                    {% endif %}
+
+                                    <span>
+                                        →
+                                    </span>
+
+                                </a>
+
+                            </div>
+
+                        </article>
+
+                    {% endif %}
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+    {% else %}
+
+        <section class="analysis-card">
+
+            <div class="empty-history">
+
+                <strong>
+                    Проверок пока нет
+                </strong>
+
+                <p>
+
+                    После анализа URL,
+                    текста, письма или файла
+                    результат появится здесь.
+
+                </p>
+
+            </div>
+
+        </section>
+
+    {% endif %}
+
+</main>
+
+
+<script
+    src="{{ url_for('static', path='/my_checks_ui.js') }}?v=1"
+    defer
+></script>
+
+</body>
+
+</html>

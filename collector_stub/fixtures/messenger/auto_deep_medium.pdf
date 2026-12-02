@@ -1,0 +1,108 @@
+%PDF-1.3
+%‚„œ”
+1 0 obj
+<<
+/Producer (pypdf)
+/Title (Automatic Deep MEDIUM fixture)
+/Author (Collector Stub)
+/Subject (Synthetic PDF fixture for automatic Fast to Deep escalation)
+>>
+endobj
+2 0 obj
+<<
+/Type /Pages
+/Count 1
+/Kids [ 4 0 R ]
+>>
+endobj
+3 0 obj
+<<
+/Type /Catalog
+/Pages 2 0 R
+/Names 9 0 R
+>>
+endobj
+4 0 obj
+<<
+/Type /Page
+/Resources <<
+/Font <<
+/F1 5 0 R
+>>
+>>
+/MediaBox [ 0.0 0.0 595 842 ]
+/Parent 2 0 R
+/Contents 6 0 R
+>>
+endobj
+5 0 obj
+<<
+/Type /Font
+/Subtype /Type1
+/BaseFont /Helvetica
+>>
+endobj
+6 0 obj
+<<
+/Length 169
+>>
+stream
+BT
+/F1 12 Tf
+72 760 Td
+(Internal department report for September 2026. Project status and meeting notes. Documentation was reviewed and the schedule was updated.) Tj
+ET
+
+endstream
+endobj
+7 0 obj
+<<
+/Type /EmbeddedFile
+/Length 66
+>>
+stream
+Synthetic benign embedded attachment for the automatic Deep demo.
+
+endstream
+endobj
+8 0 obj
+<<
+/Type /Filespec
+/F (embedded\137note\056txt)
+/EF <<
+/F 7 0 R
+>>
+>>
+endobj
+9 0 obj
+<<
+/EmbeddedFiles 10 0 R
+>>
+endobj
+10 0 obj
+<<
+/Names [ (embedded\137note\056txt) 8 0 R ]
+>>
+endobj
+xref
+0 11
+0000000000 65535 f 
+0000000015 00000 n 
+0000000189 00000 n 
+0000000248 00000 n 
+0000000310 00000 n 
+0000000442 00000 n 
+0000000512 00000 n 
+0000000732 00000 n 
+0000000868 00000 n 
+0000000953 00000 n 
+0000000996 00000 n 
+trailer
+<<
+/Size 11
+/Root 3 0 R
+/Info 1 0 R
+>>
+startxref
+1061
+%%EOF

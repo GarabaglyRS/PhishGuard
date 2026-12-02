@@ -1,0 +1,3 @@
+﻿scenario,n,mean_ms,median_ms,min_ms,max_ms,p95_ms,stdev_ms,cv_percent,mean_deep_nlp_ms,mean_parse_ms,mean_inference_seconds,page_count,extracted_text_length,candidate_fragment_count,selected_fragment_count,risk_score,decision
+small_pdf_1_page,20,16664.74,10110.005,8251.603,47042.261,44904.696,13564.074,81.39,16600.495,63.914,16.599891,1,747,1,1,23,uncertain
+document19_pdf_19_pages,20,154249.232,93096.612,86322.544,410761.687,400396.749,123459.268,80.04,153836.355,412.086,153.826688,19,8601,14,4,37,uncertain

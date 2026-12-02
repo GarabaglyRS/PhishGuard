@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>{{ page_title }}</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/styles.css') }}?v=7"
+    >
+</head>
+
+<body>
+    <main class="page-container">
+
+        {% include "partials/site_header.html" %}
+
+        <header class="page-header">
+            <p class="project-label">
+                Сохранённый отчёт
+            </p>
+
+            <h1>
+                Анализ текстового сообщения
+            </h1>
+
+            <p class="page-description">
+                Результат сохранённой проверки
+                социальной инженерии и найденных
+                в сообщении URL.
+            </p>
+        </header>
+
+        <div class="history-type-tabs">
+            <a href="/history">
+                URL-проверки
+            </a>
+
+            <a
+                href="/history/text"
+                class="active"
+            >
+                Текстовые сообщения
+            </a>
+        </div>
+
+        <section
+            class="analysis-card
+            result-{{ analysis.risk_level }}"
+        >
+            <div class="result-header">
+                <div>
+                    <p class="result-label">
+                        Итоговый результат
+                    </p>
+
+                    <h2>
+                        {% if analysis.risk_level == "low" %}
+                            Низкий уровень риска
+                        {% elif analysis.risk_level == "medium" %}
+                            Сообщение выглядит подозрительно
+                        {% else %}
+                            Высокий риск социальной инженерии
+                        {% endif %}
+                    </h2>
+                </div>
+
+                <div class="risk-score">
+                    <strong>
+                        {{ analysis.final_score }}
+                    </strong>
+
+                    <span>
+                        из 100
+                    </span>
+                </div>
+            </div>
+
+            <div class="risk-progress">
+                <div
+                    class="risk-progress-value"
+                    style="width: {{ analysis.final_score }}%;"
+                ></div>
+            </div>
+
+            <div class="analysis-identifier">
+                <span>
+                    <strong>ID анализа:</strong>
+
+                    <code>
+                        {{ analysis.id }}
+                    </code>
+                </span>
+            </div>
+
+            <div class="score-breakdown text-score-breakdown">
+                <div>
+                    <span>
+                        Эвристический риск
+                    </span>
+
+                    <strong>
+                        {{ analysis.heuristic_score }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>
+                        NLP-риск
+                    </span>
+
+                    <strong>
+                        {{ analysis.nlp_score }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>
+                        Максимальный URL-риск
+                    </span>
+
+                    <strong>
+                        {{ analysis.max_url_score }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>
+                        Найдено URL
+                    </span>
+
+                    <strong>
+                        {{ analysis.extracted_url_count }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>
+                        Итог
+                    </span>
+
+                    <strong>
+                        {{ analysis.final_score }}
+                    </strong>
+                </div>
+            </div>
+
+            <section class="saved-component-section">
+                <h3>
+                    Сведения об анализе
+                </h3>
+
+                <dl class="url-details">
+                    <div>
+                        <dt>
+                            Дата и время
+                        </dt>
+
+                        <dd>
+                            {{
+                                analysis.created_at.strftime(
+                                    "%d.%m.%Y %H:%M:%S"
+                                )
+                            }}
+                            UTC
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>
+                            Длина сообщения
+                        </dt>
+
+                        <dd>
+                            {{ analysis.text_length }}
+                            символов
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>
+                            Количество слов
+                        </dt>
+
+                        <dd>
+                            {{ analysis.word_count }}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>
+                            Найдены URL
+                        </dt>
+
+                        <dd>
+                            {% if analysis.has_urls %}
+                                Да
+                                ({{ analysis.extracted_url_count }})
+                            {% else %}
+                                Нет
+                            {% endif %}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>
+                            SHA-256 текста
+                        </dt>
+
+                        <dd>
+                            <code>
+                                {{ analysis.text_sha256 }}
+                            </code>
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>
+                            Вердикт
+                        </dt>
+
+                        <dd>
+                            {{ analysis.verdict }}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>
+                            Версия анализатора
+                        </dt>
+
+                        <dd>
+                            {{ analysis.analyzer_version }}
+                        </dd>
+                    </div>
+                </dl>
+
+                <p class="privacy-note">
+                    Исходный текст сообщения
+                    не хранится в истории.
+                    Для идентификации повторных
+                    сообщений сохраняется SHA-256.
+                </p>
+            </section>
+
+            <section class="ml-section">
+                <div class="ml-section-header">
+                    <div>
+                        <p class="result-label">
+                            Семантический анализ
+                        </p>
+
+                        <h3>
+                            NLP
+                        </h3>
+                    </div>
+
+                    {% if analysis.nlp_status == "available" %}
+                        <span class="ml-status ml-status-available">
+                            Модель доступна
+                        </span>
+                    {% elif analysis.nlp_status == "disabled" %}
+                        <span
+                            class="ti-provider-status
+                            ti-provider-status-disabled"
+                        >
+                            Отключена
+                        </span>
+                    {% else %}
+                        <span class="ml-status ml-status-unavailable">
+                            Недоступна
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="ml-metrics">
+                    <div>
+                        <span>
+                            Оценка класса «фишинг»
+                        </span>
+
+                        <strong>
+                            {% if analysis.nlp_probability_percent is not none %}
+                                {{ analysis.nlp_probability_percent }}%
+                            {% else %}
+                                —
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>
+                            NLP-риск
+                        </span>
+
+                        <strong>
+                            {{ analysis.nlp_score }}/100
+                        </strong>
+                    </div>
+
+                    <div>
+                        <span>
+                            Модель
+                        </span>
+
+                        <strong class="model-name-small">
+                            {{ analysis.nlp_model_name or "Недоступно" }}
+                        </strong>
+                    </div>
+                </div>
+
+                {% if analysis.nlp_categories %}
+                    <div class="nlp-category-list">
+                        {% for category in analysis.nlp_categories %}
+                            <article class="nlp-category-item">
+                                <div>
+                                    <strong>
+                                        {{
+                                            category.get(
+                                                "label",
+                                                category.get(
+                                                    "code",
+                                                    "Категория"
+                                                )
+                                            )
+                                        }}
+                                    </strong>
+
+                                    <span>
+                                        {{
+                                            category.get(
+                                                "score_percent",
+                                                0
+                                            )
+                                        }}%
+                                    </span>
+                                </div>
+
+                                {% if category.get("detected", false) %}
+                                    <small>
+                                        Выраженный смысловой признак
+                                    </small>
+                                {% endif %}
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <p class="ml-explanation">
+                    NLP-оценка является результатом
+                    семантической классификации и
+                    рассматривается вместе с
+                    эвристиками и URL-анализом.
+                </p>
+            </section>
+
+            <section class="saved-component-section">
+                <h3>
+                    Объяснимые текстовые признаки
+                </h3>
+
+                {% if analysis.evidence %}
+                    <div class="evidence-list">
+
+                        {% for item in analysis.evidence %}
+                            <article
+                                class="evidence-item
+                                evidence-{{ item.get('severity', 'medium') }}"
+                            >
+                                <div class="evidence-heading">
+                                    <strong>
+                                        {{
+                                            item.get(
+                                                "title",
+                                                "Обнаруженный признак"
+                                            )
+                                        }}
+                                    </strong>
+
+                                    <span>
+                                        +{{ item.get("score", 0) }}
+                                    </span>
+                                </div>
+
+                                <p>
+                                    {{
+                                        item.get(
+                                            "description",
+                                            ""
+                                        )
+                                    }}
+                                </p>
+
+                                {% if item.get("matched_fragments") %}
+                                    <div class="matched-fragments">
+                                        {% for fragment in item.get("matched_fragments", []) %}
+                                            <span>
+                                                {{ fragment }}
+                                            </span>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+
+                                <code>
+                                    {{
+                                        item.get(
+                                            "code",
+                                            ""
+                                        )
+                                    }}
+                                </code>
+                            </article>
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+                    <div class="empty-evidence">
+                        Объяснимые текстовые признаки
+                        не были обнаружены.
+                    </div>
+                {% endif %}
+            </section>
+
+            <section class="saved-component-section">
+                <div class="section-heading">
+                    <div>
+                        <h3>
+                            URL в сообщении
+                        </h3>
+
+                        <p class="section-description">
+                            Найденные ссылки проверяются
+                            основным URL Analyzer.
+                        </p>
+                    </div>
+
+                    <span class="version-badge">
+                        {{ analysis.extracted_url_count }}
+                        URL
+                    </span>
+                </div>
+
+                {% if analysis.url_results %}
+                    <div class="embedded-url-list">
+
+                        {% for item in analysis.url_results %}
+                            <article
+                                class="embedded-url-item
+                                embedded-url-{{ item.get('risk_level', 'low') }}"
+                            >
+                                <div class="evidence-heading">
+                                    <strong>
+                                        {{
+                                            item.get(
+                                                "hostname",
+                                                "URL"
+                                            )
+                                        }}
+                                    </strong>
+
+                                    <span>
+                                        {{
+                                            item.get(
+                                                "score",
+                                                0
+                                            )
+                                        }}/100
+                                    </span>
+                                </div>
+
+                                <dl class="embedded-url-details">
+                                    <div>
+                                        <dt>
+                                            Безопасная версия URL
+                                        </dt>
+
+                                        <dd>
+                                            <code>
+                                                {{
+                                                    item.get(
+                                                        "safe_url",
+                                                        ""
+                                                    )
+                                                }}
+                                            </code>
+                                        </dd>
+                                    </div>
+
+                                    <div>
+                                        <dt>
+                                            Домен
+                                        </dt>
+
+                                        <dd>
+                                            {{
+                                                item.get(
+                                                    "registered_domain",
+                                                    ""
+                                                )
+                                            }}
+                                        </dd>
+                                    </div>
+
+                                    <div>
+                                        <dt>
+                                            Уровень риска
+                                        </dt>
+
+                                        <dd>
+                                            {{
+                                                item.get(
+                                                    "risk_level",
+                                                    ""
+                                                )
+                                            }}
+                                        </dd>
+                                    </div>
+
+                                    <div>
+                                        <dt>
+                                            ML URL Analyzer
+                                        </dt>
+
+                                        <dd>
+                                            {% if item.get("ml_probability_percent") is not none %}
+                                                {{
+                                                    item.get(
+                                                        "ml_probability_percent"
+                                                    )
+                                                }}%
+                                            {% else %}
+                                                —
+                                            {% endif %}
+                                        </dd>
+                                    </div>
+
+                                    <div>
+                                        <dt>
+                                            Threat Intelligence
+                                        </dt>
+
+                                        <dd>
+                                            {% if item.get("threat_intelligence_matched") %}
+                                                Обнаружено совпадение
+                                            {% else %}
+                                                Совпадений нет
+                                            {% endif %}
+                                        </dd>
+                                    </div>
+                                </dl>
+
+                                {% if item.get("evidence_codes") %}
+                                    <div class="url-evidence-code-list">
+                                        {% for code in item.get("evidence_codes", []) %}
+                                            <code>
+                                                {{ code }}
+                                            </code>
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </article>
+                        {% endfor %}
+
+                    </div>
+
+                {% else %}
+                    <div class="empty-history compact-empty-history">
+                        <strong>
+                            URL в сообщении не обнаружены
+                        </strong>
+
+                        <p>
+                            Анализ выполнен только
+                            по текстовым и NLP-признакам.
+                        </p>
+                    </div>
+                {% endif %}
+            </section>
+
+            <div class="detail-actions">
+                <a
+                    href="/history/text"
+                    class="secondary-button"
+                >
+                    ← К истории текстов
+                </a>
+
+                <a
+                    href="/text-analysis"
+                    class="primary-link-button"
+                >
+                    Новая проверка текста
+                </a>
+            </div>
+        </section>
+
+    </main>
+</body>
+</html>

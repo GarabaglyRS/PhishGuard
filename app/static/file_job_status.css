@@ -1,0 +1,488 @@
+/* =========================================================
+   PHISHGUARD — FILE JOB STATUS
+
+   Единственная карточка состояния документа.
+   Располагается ПОД формой.
+   ========================================================= */
+
+
+.pg-file-status-card {
+    --file-status-accent:
+        #155eef;
+
+    position: relative;
+
+    display:
+        block !important;
+
+    width:
+        100% !important;
+
+    box-sizing:
+        border-box;
+
+    margin:
+        24px 0 28px !important;
+
+    padding:
+        30px 32px !important;
+
+    overflow:
+        hidden;
+
+    border:
+        1px solid
+        #c7d7fe !important;
+
+    border-radius:
+        23px !important;
+
+    background:
+        linear-gradient(
+            120deg,
+            #ffffff 0%,
+            #fafcff 62%,
+            #eff4ff 100%
+        ) !important;
+
+    box-shadow:
+        0 14px 38px
+        rgba(
+            16,
+            24,
+            40,
+            0.065
+        ) !important;
+}
+
+
+.pg-file-status-card::before {
+    content: "";
+
+    position: absolute;
+
+    inset:
+        0 0 auto 0;
+
+    height:
+        5px;
+
+    background:
+        var(--file-status-accent);
+}
+
+
+.pg-file-status-card--running {
+    --file-status-accent:
+        #155eef;
+}
+
+
+.pg-file-status-card--completed {
+    --file-status-accent:
+        #12b76a;
+
+    border-color:
+        #abefc6 !important;
+
+    background:
+        linear-gradient(
+            120deg,
+            #ffffff 0%,
+            #fbfefc 62%,
+            #ecfdf3 100%
+        ) !important;
+}
+
+
+.pg-file-status-card--failed {
+    --file-status-accent:
+        #f04438;
+
+    border-color:
+        #fecdca !important;
+
+    background:
+        linear-gradient(
+            120deg,
+            #ffffff 0%,
+            #fffafa 62%,
+            #fef3f2 100%
+        ) !important;
+}
+
+
+/* =========================================================
+   HEADER
+   ========================================================= */
+
+.pg-file-status-card
+.section-heading {
+    margin-bottom:
+        18px !important;
+
+    padding-bottom:
+        18px;
+
+    border-bottom:
+        1px solid
+        #e4e7ec;
+}
+
+
+.pg-file-status-card
+.result-label {
+    margin-bottom:
+        6px !important;
+
+    color:
+        #155eef !important;
+
+    font-size:
+        13px !important;
+
+    font-weight:
+        850 !important;
+
+    letter-spacing:
+        0.08em !important;
+}
+
+
+.pg-file-status-card
+h2 {
+    margin:
+        0 !important;
+
+    color:
+        #101828 !important;
+
+    font-size:
+        30px !important;
+
+    font-weight:
+        770 !important;
+
+    line-height:
+        1.15 !important;
+
+    letter-spacing:
+        -0.035em;
+}
+
+
+/* =========================================================
+   PROGRESS
+   ========================================================= */
+
+.pg-file-status-card
+#latest-job-progress-label {
+    min-width:
+        75px;
+
+    min-height:
+        44px !important;
+
+    display:
+        inline-flex;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    color:
+        #155eef !important;
+
+    border-color:
+        #c7d7fe !important;
+
+    background:
+        #ffffff !important;
+
+    font-size:
+        17px !important;
+
+    font-weight:
+        800 !important;
+}
+
+
+.pg-file-status-card
+#latest-job-stage {
+    margin:
+        0 0 15px !important;
+
+    color:
+        #344054 !important;
+
+    font-size:
+        17px !important;
+
+    font-weight:
+        650 !important;
+}
+
+
+.pg-file-status-card
+.risk-progress {
+    height:
+        11px !important;
+
+    margin:
+        17px 0 !important;
+
+    border:
+        1px solid
+        #dbe5f5;
+
+    background:
+        #ffffff !important;
+}
+
+
+.pg-file-status-card
+.risk-progress-value {
+    background:
+        var(--file-status-accent) !important;
+
+    transition:
+        width
+        0.25s ease;
+}
+
+
+/* =========================================================
+   MESSAGE
+   ========================================================= */
+
+.pg-file-status-card
+.file-analysis-note {
+    margin:
+        18px 0 0 !important;
+
+    padding:
+        14px 16px !important;
+
+    border:
+        1px solid
+        #dbe5f5;
+
+    border-radius:
+        13px;
+
+    color:
+        #475467 !important;
+
+    background:
+        rgba(
+            255,
+            255,
+            255,
+            0.78
+        );
+
+    font-size:
+        15px !important;
+
+    line-height:
+        1.6 !important;
+}
+
+
+/* =========================================================
+   SCORES
+   ========================================================= */
+
+.pg-file-status-card
+.email-score-grid {
+    grid-template-columns:
+        repeat(
+            4,
+            minmax(
+                0,
+                1fr
+            )
+        ) !important;
+
+    gap:
+        11px !important;
+
+    margin:
+        19px 0 !important;
+}
+
+
+.pg-file-status-card
+.email-score-grid
+> div {
+    min-height:
+        105px !important;
+
+    padding:
+        17px !important;
+
+    border:
+        1px solid
+        #e4e7ec !important;
+
+    border-radius:
+        14px !important;
+
+    background:
+        #ffffff !important;
+}
+
+
+.pg-file-status-card
+.email-score-grid
+span {
+    font-size:
+        14px !important;
+}
+
+
+.pg-file-status-card
+.email-score-grid
+strong {
+    font-size:
+        30px !important;
+}
+
+
+/* =========================================================
+   ACTIONS
+   ========================================================= */
+
+.pg-file-status-card
+.detail-actions {
+    display:
+        flex !important;
+
+    gap:
+        10px !important;
+
+    margin-top:
+        18px !important;
+
+    flex-wrap:
+        wrap;
+}
+
+
+.pg-file-status-card
+.detail-actions
+a {
+    min-height:
+        48px !important;
+
+    padding:
+        0 17px !important;
+
+    display:
+        inline-flex !important;
+
+    align-items:
+        center;
+
+    justify-content:
+        center;
+
+    border-radius:
+        11px !important;
+
+    font-size:
+        14px !important;
+
+    font-weight:
+        750 !important;
+
+    text-decoration:
+        none !important;
+}
+
+
+.pg-file-status-card
+.pg-file-report-link {
+    border:
+        0 !important;
+
+    color:
+        #ffffff !important;
+
+    background:
+        #155eef !important;
+
+    box-shadow:
+        0 6px 16px
+        rgba(
+            21,
+            94,
+            239,
+            0.19
+        ) !important;
+}
+
+
+/* =========================================================
+   DEEP
+   ========================================================= */
+
+.pg-file-status-card
+.deep-pdf-panel,
+
+.pg-file-status-card
+.deep-analysis-panel {
+    margin-top:
+        21px !important;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (
+    max-width: 900px
+) {
+
+    .pg-file-status-card
+    .email-score-grid {
+        grid-template-columns:
+            repeat(
+                2,
+                minmax(
+                    0,
+                    1fr
+                )
+            ) !important;
+    }
+
+}
+
+
+@media (
+    max-width: 600px
+) {
+
+    .pg-file-status-card {
+        padding:
+            22px !important;
+    }
+
+
+    .pg-file-status-card
+    .email-score-grid {
+        grid-template-columns:
+            1fr !important;
+    }
+
+
+    .pg-file-status-card
+    .detail-actions {
+        flex-direction:
+            column;
+    }
+
+}

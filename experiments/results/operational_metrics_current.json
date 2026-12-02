@@ -1,0 +1,196 @@
+{
+  "metric_1_time_effect": {
+    "reference_seconds": 1800.0,
+    "scenario_results": [
+      {
+        "scenario": "messenger_filtered_normal",
+        "t_initial_seconds": 0.011104,
+        "e_time_percent": 99.9994,
+        "terminal_outcome": "filtered"
+      },
+      {
+        "scenario": "messenger_first_contact_analysis",
+        "t_initial_seconds": 13.904558,
+        "e_time_percent": 99.2275,
+        "terminal_outcome": "soc_review"
+      },
+      {
+        "scenario": "messenger_high_analysis",
+        "t_initial_seconds": 14.554953,
+        "e_time_percent": 99.1914,
+        "terminal_outcome": "action_required"
+      },
+      {
+        "scenario": "email_legitimate_no_attachment",
+        "t_initial_seconds": 18.118531,
+        "e_time_percent": 98.9934,
+        "terminal_outcome": "allowed"
+      }
+    ],
+    "full_analysis_controlled_mean_seconds": 15.526014,
+    "full_analysis_controlled_e_time_percent": 99.1374,
+    "note": "Сравнение с 1800 с является сравнением с внешним верхним ориентиром ручного phishing triage, а не с измеренным baseline конкретной организации."
+  },
+  "metric_2_manual_workload": {
+    "basis": "4 unique controlled end-to-end scenarios",
+    "n_all": 4,
+    "n_review": 1,
+    "n_auto": 3,
+    "review_rate_percent": 25.0,
+    "auto_coverage_percent": 75.0,
+    "e_manual_percent": 75.0,
+    "baseline_review_rate_percent": 100.0,
+    "baseline_e_manual_percent": 0.0,
+    "note": "Это результат на равновесном контролируемом наборе сценариев, а не оценка долей событий в реальном корпоративном потоке."
+  },
+  "metric_3_compute_saving": {
+    "basis": "all existing Messenger demo fixtures",
+    "current_threshold": 30,
+    "current_result": {
+      "threshold": 30,
+      "n_all": 13,
+      "n_filtered": 1,
+      "n_analysis_required": 12,
+      "e_compute_percent": 7.69
+    },
+    "threshold_sweep": [
+      {
+        "threshold": 20,
+        "n_all": 13,
+        "n_filtered": 1,
+        "n_analysis_required": 12,
+        "e_compute_percent": 7.69
+      },
+      {
+        "threshold": 25,
+        "n_all": 13,
+        "n_filtered": 1,
+        "n_analysis_required": 12,
+        "e_compute_percent": 7.69
+      },
+      {
+        "threshold": 30,
+        "n_all": 13,
+        "n_filtered": 1,
+        "n_analysis_required": 12,
+        "e_compute_percent": 7.69
+      },
+      {
+        "threshold": 35,
+        "n_all": 13,
+        "n_filtered": 10,
+        "n_analysis_required": 3,
+        "e_compute_percent": 76.92
+      },
+      {
+        "threshold": 40,
+        "n_all": 13,
+        "n_filtered": 10,
+        "n_analysis_required": 3,
+        "e_compute_percent": 76.92
+      }
+    ],
+    "fixture_scores": [
+      {
+        "fixture": "auto_deep_decision_pdf.json",
+        "routing_score": 30
+      },
+      {
+        "fixture": "auto_deep_medium_pdf.json",
+        "routing_score": 30
+      },
+      {
+        "fixture": "compromised_colleague.json",
+        "routing_score": 75
+      },
+      {
+        "fixture": "decision_messenger_high.json",
+        "routing_score": 45
+      },
+      {
+        "fixture": "decision_messenger_low.json",
+        "routing_score": 30
+      },
+      {
+        "fixture": "decision_messenger_medium.json",
+        "routing_score": 30
+      },
+      {
+        "fixture": "decision_messenger_pdf.json",
+        "routing_score": 30
+      },
+      {
+        "fixture": "decision_text_high.json",
+        "routing_score": 45
+      },
+      {
+        "fixture": "decision_text_low.json",
+        "routing_score": 30
+      },
+      {
+        "fixture": "decision_text_medium.json",
+        "routing_score": 30
+      },
+      {
+        "fixture": "first_contact.json",
+        "routing_score": 30
+      },
+      {
+        "fixture": "known_colleague_attachment.json",
+        "routing_score": 30
+      },
+      {
+        "fixture": "normal_colleague.json",
+        "routing_score": 0
+      }
+    ],
+    "note": "E_compute здесь означает долю предотвращённых полных запусков. Набор demo fixtures специально насыщен ветвями analysis_required, поэтому результат не следует выдавать за долю реального потока."
+  },
+  "metric_4_resilience": {
+    "basis": "600-URL frozen final test; offline recomputation from saved component telemetry",
+    "screening_threshold": 25,
+    "scenarios": [
+      {
+        "tp": 244,
+        "tn": 195,
+        "fp": 105,
+        "fn": 56,
+        "recall_percent": 81.33,
+        "precision_percent": 69.91,
+        "fpr_percent": 35.0,
+        "f1_percent": 75.19,
+        "scenario": "normal",
+        "delta_recall_pp": 0.0,
+        "k_res_percent": 100.0
+      },
+      {
+        "tp": 109,
+        "tn": 300,
+        "fp": 0,
+        "fn": 191,
+        "recall_percent": 36.33,
+        "precision_percent": 100.0,
+        "fpr_percent": 0.0,
+        "f1_percent": 53.3,
+        "scenario": "ml_off",
+        "delta_recall_pp": 45.0,
+        "k_res_percent": 44.67
+      },
+      {
+        "tp": 228,
+        "tn": 195,
+        "fp": 105,
+        "fn": 72,
+        "recall_percent": 76.0,
+        "precision_percent": 68.47,
+        "fpr_percent": 35.0,
+        "f1_percent": 72.04,
+        "scenario": "ti_off",
+        "delta_recall_pp": 5.33,
+        "k_res_percent": 93.44
+      }
+    ],
+    "k_res_min_percent_among_tested_single_failures": 44.67,
+    "note": "Это количественная устойчивость URL-анализатора к одиночному отказу ML или Threat Intelligence. NLP/Deep сюда не входят."
+  }
+}

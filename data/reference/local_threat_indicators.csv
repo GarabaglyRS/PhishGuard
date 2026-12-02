@@ -1,0 +1,4 @@
+indicator_type,indicator,score,source,description,active
+domain,phishing-example.test,100,local_manual,Тестовый домен для проверки локального Threat Intelligence,true
+hostname,login.phishing-example.test,100,local_manual,Тестовое имя узла для проверки точного совпадения,true
+url,https://malicious-example.test/account/login,100,local_manual,Тестовый URL для проверки точного индикатора,true

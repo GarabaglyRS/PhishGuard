@@ -1,0 +1,174 @@
+{% set current_path = request.url.path %}
+
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', path='/admin_ui.css') }}?v=1"
+>
+
+<div
+    class="admin-ui-marker"
+    aria-hidden="true"
+></div>
+
+
+<header class="admin-topbar">
+
+    <div class="admin-topbar__inner">
+
+        <a
+            href="/admin"
+            class="admin-brand"
+            aria-label="PhishGuard Security — глобальный журнал системы"
+        >
+
+            <span
+                class="admin-brand__mark"
+                aria-hidden="true"
+            >
+
+                <svg
+                    viewBox="0 0 64 64"
+                    class="admin-brand__logo"
+                >
+                    <path
+                        d="
+                            M32 5
+                            L51 12
+                            V29
+                            C51 42
+                            43 52
+                            32 59
+                            C21 52
+                            13 42
+                            13 29
+                            V12
+                            Z
+                        "
+                        fill="currentColor"
+                    />
+                </svg>
+
+            </span>
+
+
+            <span class="admin-brand__content">
+
+                <span class="admin-brand__eyebrow">
+                    PHISHING ANALYSIS SYSTEM
+                </span>
+
+                <strong class="admin-brand__title">
+                    PhishGuard Security
+                </strong>
+
+                <span class="admin-brand__subtitle">
+                    Глобальный журнал системы
+                </span>
+
+            </span>
+
+        </a>
+
+
+        <nav
+            class="admin-main-nav"
+            aria-label="Навигация сотрудника ИБ"
+        >
+
+            <a
+                href="/admin"
+                class="
+                    admin-main-nav__link
+                    {% if current_path == '/admin' %}
+                        admin-main-nav__link--active
+                    {% endif %}
+                "
+            >
+                Обзор
+            </a>
+
+
+            <a
+                href="/security/events"
+                class="
+                    admin-main-nav__link
+                    admin-main-nav__link--security
+                "
+            >
+                События ИБ
+            </a>
+
+
+            <a
+                href="/history"
+                class="
+                    admin-main-nav__link
+                    {% if current_path == '/history' %}
+                        admin-main-nav__link--active
+                    {% endif %}
+                "
+            >
+                URL
+            </a>
+
+
+            <a
+                href="/history/text"
+                class="
+                    admin-main-nav__link
+                    {% if current_path.startswith('/history/text') %}
+                        admin-main-nav__link--active
+                    {% endif %}
+                "
+            >
+                Текст
+            </a>
+
+
+            <a
+                href="/history/email"
+                class="
+                    admin-main-nav__link
+                    {% if current_path.startswith('/history/email') %}
+                        admin-main-nav__link--active
+                    {% endif %}
+                "
+            >
+                Письма
+            </a>
+
+
+            <a
+                href="/history/files"
+                class="
+                    admin-main-nav__link
+                    {% if current_path.startswith('/history/files') %}
+                        admin-main-nav__link--active
+                    {% endif %}
+                "
+            >
+                Файлы
+            </a>
+
+
+            <a
+                href="/"
+                class="
+                    admin-main-nav__link
+                    admin-main-nav__link--exit
+                "
+            >
+                Пользовательская часть
+            </a>
+
+        </nav>
+
+    </div>
+
+</header>
+
+
+<script
+    src="{{ url_for('static', path='/admin_ui.js') }}?v=1"
+    defer
+></script>

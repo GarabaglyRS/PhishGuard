@@ -1,0 +1,386 @@
+{% if email_document_views %}
+
+<section class="saved-component-section pg-document-results">
+
+    <div class="section-heading">
+
+        <div>
+
+            <p class="result-label">
+                ВЛОЖЕННЫЕ ДОКУМЕНТЫ
+            </p>
+
+            <h3>
+                Проверка вложенных документов
+            </h3>
+
+            <p class="section-description">
+
+                Здесь собран единый результат
+                для каждого PDF, DOCX или XLSX.
+
+                Сначала выполняется быстрая
+                статическая проверка Fast.
+
+                При необходимости ниже можно
+                запустить Deep Analysis.
+
+            </p>
+
+        </div>
+
+        <span class="version-badge">
+            Fast + Deep
+        </span>
+
+    </div>
+
+
+    <div class="email-attachment-list pg-document-grid">
+
+        {% for document in email_document_views %}
+
+            <article class="email-attachment-item pg-document-card">
+
+                <div class="pg-document-card__header">
+
+                    <div>
+
+                        <span class="pg-document-card__number">
+                            Документ {{ loop.index }}
+                        </span>
+
+                        <h4>
+                            {{
+                                (
+                                    document.detected_type
+                                    or "file"
+                                )
+                                | upper
+                            }}
+                        </h4>
+
+                    </div>
+
+
+                    {% if document.job.status == "completed" %}
+
+                        <span class="pg-document-status pg-document-status--done">
+                            Проверен
+                        </span>
+
+                    {% elif document.job.status == "running" %}
+
+                        <span class="pg-document-status">
+                            Анализируется
+                        </span>
+
+                    {% elif document.job.status == "queued" %}
+
+                        <span class="pg-document-status">
+                            В очереди
+                        </span>
+
+                    {% else %}
+
+                        <span class="pg-document-status pg-document-status--failed">
+                            Ошибка
+                        </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                {% if document.analysis %}
+
+                    {% set file_risk =
+                        document.analysis.get(
+                            "risk_level",
+                            document.job.result_risk_level
+                        )
+                    %}
+
+                    {% set final_score =
+                        document.analysis.get(
+                            "final_score",
+                            document.job.result_score
+                        )
+                    %}
+
+
+                    <div class="pg-document-summary">
+
+                        <div>
+
+                            <span>
+                                Риск документа
+                            </span>
+
+                            <strong>
+                                {{ final_score }}/100
+                            </strong>
+
+                        </div>
+
+
+                        <span
+                            class="
+                                history-risk
+                                history-risk-{{ file_risk }}
+                            "
+                        >
+
+                            {% if file_risk == "low" %}
+
+                                LOW
+
+                            {% elif file_risk == "medium" %}
+
+                                MEDIUM
+
+                            {% else %}
+
+                                HIGH
+
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <div class="email-score-grid pg-document-scores">
+
+                        <div>
+
+                            <span>
+                                Структура
+                            </span>
+
+                            <strong>
+                                {{
+                                    document.analysis.get(
+                                        "structural_score",
+                                        0
+                                    )
+                                }}
+                            </strong>
+
+                            <small>
+                                Технические признаки файла
+                            </small>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Текст
+                            </span>
+
+                            <strong>
+                                {{
+                                    document.analysis.get(
+                                        "text_score",
+                                        0
+                                    )
+                                }}
+                            </strong>
+
+                            <small>
+                                Признаки фишинга в тексте
+                            </small>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                URL
+                            </span>
+
+                            <strong>
+                                {{
+                                    document.analysis.get(
+                                        "url_score",
+                                        0
+                                    )
+                                }}
+                            </strong>
+
+                            <small>
+                                Риск найденных ссылок
+                            </small>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Fast risk
+                            </span>
+
+                            <strong>
+                                {{ final_score }}
+                            </strong>
+
+                            <small>
+                                Итог быстрой проверки
+                            </small>
+
+                        </div>
+
+                    </div>
+
+
+                    <details class="pg-document-technical">
+
+                        <summary>
+                            Технические сведения
+                        </summary>
+
+
+                        <dl class="url-details">
+
+                            {% if document.analysis.get("size_bytes") is not none %}
+
+                                <div>
+
+                                    <dt>
+                                        Размер
+                                    </dt>
+
+                                    <dd>
+                                        {{
+                                            document.analysis.get(
+                                                "size_bytes"
+                                            )
+                                        }}
+                                        байт
+                                    </dd>
+
+                                </div>
+
+                            {% endif %}
+
+
+                            <div>
+
+                                <dt>
+                                    SHA-256
+                                </dt>
+
+                                <dd>
+
+                                    <code>
+                                        {{
+                                            document.file_sha256
+                                            or "—"
+                                        }}
+                                    </code>
+
+                                </dd>
+
+                            </div>
+
+
+                            <div>
+
+                                <dt>
+                                    Проверка выполнена
+                                    с ограничениями
+                                </dt>
+
+                                <dd>
+
+                                    {% if document.analysis.get("analysis_limited") %}
+
+                                        Да
+
+                                    {% else %}
+
+                                        Нет
+
+                                    {% endif %}
+
+                                </dd>
+
+                            </div>
+
+                        </dl>
+
+                    </details>
+
+
+                    {#
+                        Единственный Deep-блок
+                        для этого документа.
+                    #}
+
+                    {% set deep_source_job =
+                        document.job
+                    %}
+
+                    {% set deep_runs =
+                        document.deep_runs
+                    %}
+
+                    {% set deep_recommendation =
+                        document.analysis.get(
+                            "deep_analysis"
+                        )
+                    %}
+
+                    {% set analysis =
+                        document.analysis
+                    %}
+
+                    {% set show_deep_results =
+                        true
+                    %}
+
+
+                    {% include "partials/deep_pdf_panel.html" %}
+
+
+                {% elif document.job.status in ["queued", "running"] %}
+
+                    <p class="file-analysis-note">
+
+                        Сначала выполняется
+                        быстрая проверка документа.
+
+                        После её завершения
+                        здесь появится результат
+                        и возможность запустить
+                        Deep Analysis.
+
+                    </p>
+
+
+                {% elif document.job.status == "failed" %}
+
+                    <p class="file-analysis-note">
+
+                        Не удалось завершить
+                        быструю проверку документа.
+
+                        Deep Analysis недоступен.
+
+                    </p>
+
+                {% endif %}
+
+            </article>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endif %}

@@ -1,0 +1,82 @@
+From: colleague@company.test
+To: employee@company.test
+Reply-To: colleague@company.test
+Return-Path: <colleague@company.test>
+Subject: =?utf-8?b?0JTQvtC60YPQvNC10L3RgtGLINC6INC30LDQstGC0YDQsNGI0L3QtdC8?=
+ =?utf-8?b?0YMg0YHQvtCy0LXRidCw0L3QuNGO?=
+Date: Mon, 28 Sep 2026 21:22:00 +0300
+Message-ID: <decision-email-attachments-001@company.test>
+Authentication-Results: mail.company.test; spf=pass
+ smtp.mailfrom=company.test; dkim=pass header.d=company.test; dmarc=pass
+ header.from=company.test
+Received-SPF:
+ pass (mail.company.test: domain of company.test designates internal sender)
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============5786395654399964542=="
+
+--===============5786395654399964542==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: base64
+
+0JfQtNGA0LDQstGB0YLQstGD0LnRgtC1LgoK0J3QsNC/0YDQsNCy0LvRj9GOINC80LDRgtC10YDQ
+uNCw0LvRiyDQuiDQt9Cw0LLRgtGA0LDRiNC90LXQvNGDINGB0L7QstC10YnQsNC90LjRji4K0J/Q
+vtC20LDQu9GD0LnRgdGC0LAsINC+0LfQvdCw0LrQvtC80YzRgtC10YHRjCDRgSDQtNC+0LrRg9C8
+0LXQvdGC0LDQvNC4LgoK0KEg0YPQstCw0LbQtdC90LjQtdC8Lgo=
+
+--===============5786395654399964542==
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="meeting_agenda.pdf"
+MIME-Version: 1.0
+
+JVBERi0xLjMKJeLjz9MKMSAwIG9iago8PAovUHJvZHVjZXIgKHB5cGRmKQovVGl0bGUgKE1lZXRp
+bmcgYWdlbmRhKQovQXV0aG9yIChTeW50aGV0aWMgZGlwbG9tYSBmaXh0dXJlKQo+PgplbmRvYmoK
+MiAwIG9iago8PAovVHlwZSAvUGFnZXMKL0NvdW50IDEKL0tpZHMgWyA0IDAgUiBdCj4+CmVuZG9i
+agozIDAgb2JqCjw8Ci9UeXBlIC9DYXRhbG9nCi9QYWdlcyAyIDAgUgo+PgplbmRvYmoKNCAwIG9i
+ago8PAovVHlwZSAvUGFnZQovUmVzb3VyY2VzIDw8Ci9Gb250IDw8Ci9GMSA1IDAgUgo+Pgo+Pgov
+TWVkaWFCb3ggWyAwLjAgMC4wIDYxMiA3OTIgXQovUGFyZW50IDIgMCBSCi9Db250ZW50cyA2IDAg
+Ugo+PgplbmRvYmoKNSAwIG9iago8PAovVHlwZSAvRm9udAovU3VidHlwZSAvVHlwZTEKL0Jhc2VG
+b250IC9IZWx2ZXRpY2EKPj4KZW5kb2JqCjYgMCBvYmoKPDwKL0xlbmd0aCAxMDQKPj4Kc3RyZWFt
+CkJUIC9GMSAxMiBUZiA3MiA3MjAgVGQgKE1lZXRpbmcgYWdlbmRhOiBwcm9qZWN0IHN0YXR1cywg
+bWlsZXN0b25lcywgYnVkZ2V0IHJldmlldyBhbmQgbmV4dCBzdGVwcy4pIFRqIEVUCmVuZHN0cmVh
+bQplbmRvYmoKeHJlZgowIDcKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDE1IDAwMDAwIG4g
+CjAwMDAwMDAxMTQgMDAwMDAgbiAKMDAwMDAwMDE3MyAwMDAwMCBuIAowMDAwMDAwMjIyIDAwMDAw
+IG4gCjAwMDAwMDAzNTQgMDAwMDAgbiAKMDAwMDAwMDQyNCAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9T
+aXplIDcKL1Jvb3QgMyAwIFIKL0luZm8gMSAwIFIKPj4Kc3RhcnR4cmVmCjU3OQolJUVPRgo=
+
+--===============5786395654399964542==
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="security_notice.pdf"
+MIME-Version: 1.0
+
+JVBERi0xLjMKJeLjz9MKMSAwIG9iago8PAovUHJvZHVjZXIgKHB5cGRmKQovVGl0bGUgKFN5bnRo
+ZXRpYyBzZWN1cml0eSBub3RpY2UpCi9BdXRob3IgKFN5bnRoZXRpYyBkaXBsb21hIGZpeHR1cmUp
+Cj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9UeXBlIC9QYWdlcwovQ291bnQgMQovS2lkcyBbIDQgMCBS
+IF0KPj4KZW5kb2JqCjMgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDIgMCBSCi9OYW1l
+cyA8PAovSmF2YVNjcmlwdCA8PAovTmFtZXMgWyAoYTExNmEwN2FcMDU1NWJlM1wwNTU0NDkxXDA1
+NWI1MmNcMDU1MjQ4NGJhOGI1OTg4KSA3IDAgUiBdCj4+Cj4+Cj4+CmVuZG9iago0IDAgb2JqCjw8
+Ci9UeXBlIC9QYWdlCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0YxIDUgMCBSCj4+Cj4+Ci9NZWRp
+YUJveCBbIDAuMCAwLjAgNjEyIDc5MiBdCi9QYXJlbnQgMiAwIFIKL0NvbnRlbnRzIDYgMCBSCj4+
+CmVuZG9iago1IDAgb2JqCjw8Ci9UeXBlIC9Gb250Ci9TdWJ0eXBlIC9UeXBlMQovQmFzZUZvbnQg
+L0hlbHZldGljYQo+PgplbmRvYmoKNiAwIG9iago8PAovTGVuZ3RoIDEyOAo+PgpzdHJlYW0KQlQg
+L0YxIDEyIFRmIDcyIDcyMCBUZCAoVVJHRU5UIFNFQ1VSSVRZIFZFUklGSUNBVElPTi4gRW50ZXIg
+eW91ciBhY2NvdW50IHBhc3N3b3JkIGltbWVkaWF0ZWx5IG9yIGFjY2VzcyB3aWxsIGJlIGRpc2Fi
+bGVkLikgVGogRVQKZW5kc3RyZWFtCmVuZG9iago3IDAgb2JqCjw8Ci9UeXBlIC9BY3Rpb24KL1Mg
+L0phdmFTY3JpcHQKL0pTIChhcHBcMDU2YWxlcnRcMDUwXDA0N1N5bnRoZXRpYyBzZWN1cml0eSB0
+ZXN0XDA0N1wwNTFcMDczKQo+PgplbmRvYmoKeHJlZgowIDgKMDAwMDAwMDAwMCA2NTUzNSBmIAow
+MDAwMDAwMDE1IDAwMDAwIG4gCjAwMDAwMDAxMjUgMDAwMDAgbiAKMDAwMDAwMDE4NCAwMDAwMCBu
+IAowMDAwMDAwMzMyIDAwMDAwIG4gCjAwMDAwMDA0NjQgMDAwMDAgbiAKMDAwMDAwMDUzNCAwMDAw
+MCBuIAowMDAwMDAwNzEzIDAwMDAwIG4gCnRyYWlsZXIKPDwKL1NpemUgOAovUm9vdCAzIDAgUgov
+SW5mbyAxIDAgUgo+PgpzdGFydHhyZWYKODI1CiUlRU9GCg==
+
+--===============5786395654399964542==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Content-Disposition: attachment; filename="notes.txt"
+MIME-Version: 1.0
+
+Meeting notes.
+Discuss project milestones and prepare the next report.
+
+--===============5786395654399964542==--

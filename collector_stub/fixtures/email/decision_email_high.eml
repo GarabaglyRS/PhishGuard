@@ -1,0 +1,19 @@
+Date: Mon, 28 Sep 2026 21:21:00 +0300
+From: Support Service <support@account-check.example.test>
+To: employee@company.test
+Message-ID: <decision-email-high-001@account-check.example.test>
+Subject: =?unknown-8bit?b?0KHRgNC+0YfQvdC+0LUg0L/QvtC00YLQstC10YDQttC00LXQ?=
+ =?unknown-8bit?b?vdC40LUg0YPRh9C10YLQvdC+0Lkg0LfQsNC/0LjRgdC4?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Authentication-Results: mail.company.test; spf=fail
+ smtp.mailfrom=account-check.example.test; dkim=fail
+ header.d=account-check.example.test; dmarc=fail
+ header.from=account-check.example.test
+
+Ваша учетная запись будет заблокирована.
+
+Для сохранения доступа необходимо срочно подтвердить данные:
+https://secure-login.example.test/verify
+
+Выполните действие как можно скорее.

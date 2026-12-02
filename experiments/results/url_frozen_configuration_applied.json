@@ -1,0 +1,14 @@
+{
+  "status": "applied",
+  "production_model": "D:\\phishing-analysis-system\\models\\url\\phishing_url_model.joblib",
+  "production_model_sha256": "b24c98df52103da62b13335723e9637cd1243d9fcb8e86dc2eb70882d42382ba",
+  "backup_model": "D:\\phishing-analysis-system\\models\\url\\phishing_url_model.before_t6.joblib",
+  "configuration": {
+    "ml_threshold": 0.4,
+    "w_heuristic": 0.1,
+    "w_ml": 0.3,
+    "w_ti": 0.6,
+    "screening_threshold": 25
+  },
+  "important": "No parameters were selected or retuned after final test. This script only applies the already frozen configuration to the working project."
+}

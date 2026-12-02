@@ -1,0 +1,22 @@
+{
+  "message_id": "msg-decision-text-high-001",
+  "source_system": "messenger_demo",
+  "timestamp": "2026-09-28T20:32:00+03:00",
+  "sender": {
+    "id": "employee-142",
+    "is_external": false
+  },
+  "recipients": [
+    {
+      "id": "employee-088"
+    }
+  ],
+  "conversation": {
+    "conversation_id": "chat-decision-high-001",
+    "previous_interaction_count": 84,
+    "days_since_last_interaction": 1,
+    "is_group_chat": false
+  },
+  "text": "Срочно! Ваша учётная запись будет заблокирована. Немедленно сообщите код из СМС службе безопасности.",
+  "attachments": []
+}

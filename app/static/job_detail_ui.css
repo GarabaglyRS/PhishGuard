@@ -1,0 +1,666 @@
+/* =========================================================
+   MY CHECK DETAIL DASHBOARD
+   Presentation only.
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   Сам основной сохранённый результат
+   --------------------------------------------------------- */
+
+main.page-container
+> .analysis-card.result-low,
+
+main.page-container
+> .analysis-card.result-medium,
+
+main.page-container
+> .analysis-card.result-high {
+    display: grid;
+
+    grid-template-columns:
+        repeat(
+            2,
+            minmax(0, 1fr)
+        );
+
+    gap: 16px;
+
+    padding:
+        32px !important;
+}
+
+
+/* ---------------------------------------------------------
+   Главные блоки всегда на всю ширину
+   --------------------------------------------------------- */
+
+main.page-container
+> .analysis-card
+> .result-header,
+
+main.page-container
+> .analysis-card
+> .risk-progress,
+
+main.page-container
+> .analysis-card
+> .result-summary,
+
+main.page-container
+> .analysis-card
+> .analysis-identifier,
+
+main.page-container
+> .analysis-card
+> .email-score-grid,
+
+main.page-container
+> .analysis-card
+> .detail-actions {
+    grid-column:
+        1 / -1;
+}
+
+
+/* ---------------------------------------------------------
+   Component scores
+   --------------------------------------------------------- */
+
+main.page-container
+> .analysis-card
+> .email-score-grid {
+    display: grid !important;
+
+    grid-template-columns:
+        repeat(
+            auto-fit,
+            minmax(
+                180px,
+                1fr
+            )
+        ) !important;
+
+    gap:
+        12px !important;
+
+    margin:
+        10px 0
+        8px !important;
+}
+
+
+main.page-container
+> .analysis-card
+> .email-score-grid
+> div {
+    min-height:
+        110px;
+
+    padding:
+        18px !important;
+
+    border:
+        1px solid
+        #e4e7ec;
+
+    border-radius:
+        15px;
+
+    background:
+        #ffffff;
+
+    box-shadow:
+        0 3px 10px
+        rgba(
+            16,
+            24,
+            40,
+            0.04
+        );
+}
+
+
+/* ---------------------------------------------------------
+   Старые длинные sections превращаем
+   в равноправные dashboard cards.
+   --------------------------------------------------------- */
+
+main.page-container
+> .analysis-card
+> .saved-component-section {
+    min-width: 0;
+
+    margin:
+        0 !important;
+
+    padding:
+        23px !important;
+
+    border:
+        1px solid
+        #e4e7ec !important;
+
+    border-radius:
+        17px !important;
+
+    background:
+        #ffffff !important;
+
+    box-shadow:
+        0 4px 14px
+        rgba(
+            16,
+            24,
+            40,
+            0.035
+        );
+}
+
+
+/* Большие содержательные блоки */
+
+main.page-container
+> .analysis-card
+> .saved-component-section:has(
+    .email-attachment-list
+),
+
+main.page-container
+> .analysis-card
+> .saved-component-section:has(
+    .embedded-url-list
+),
+
+main.page-container
+> .analysis-card
+> .saved-component-section:has(
+    .evidence-list
+) {
+    grid-column:
+        1 / -1;
+}
+
+
+/* ---------------------------------------------------------
+   Заголовки
+   --------------------------------------------------------- */
+
+main.page-container
+.saved-component-section h3 {
+    margin:
+        0 0 17px !important;
+
+    color: #101828;
+
+    font-size:
+        22px !important;
+
+    font-weight:
+        750 !important;
+
+    letter-spacing:
+        -0.025em;
+}
+
+
+main.page-container
+.saved-component-section h4 {
+    color: #101828;
+
+    font-size:
+        18px !important;
+
+    font-weight:
+        730 !important;
+}
+
+
+/* ---------------------------------------------------------
+   SPF DKIM DMARC
+   --------------------------------------------------------- */
+
+.email-auth-grid {
+    display: grid !important;
+
+    grid-template-columns:
+        repeat(
+            3,
+            minmax(0, 1fr)
+        );
+
+    gap:
+        10px !important;
+}
+
+
+.email-auth-grid > div {
+    min-width: 0;
+
+    padding:
+        16px;
+
+    border:
+        1px solid
+        #e4e7ec;
+
+    border-radius:
+        13px;
+
+    background:
+        #f8fafc;
+}
+
+
+.email-auth-grid span {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: #667085;
+
+    font-size:
+        13px;
+}
+
+
+.email-auth-grid strong {
+    color: #101828;
+
+    font-size:
+        17px;
+
+    font-weight:
+        730;
+
+    overflow-wrap:
+        anywhere;
+}
+
+
+/* ---------------------------------------------------------
+   Semantic categories
+   --------------------------------------------------------- */
+
+.nlp-category-list {
+    display: grid !important;
+
+    grid-template-columns:
+        repeat(
+            3,
+            minmax(0, 1fr)
+        );
+
+    gap:
+        10px !important;
+}
+
+
+.nlp-category-item {
+    min-width: 0;
+
+    padding:
+        14px !important;
+
+    border:
+        1px solid
+        #e4e7ec !important;
+
+    border-radius:
+        12px !important;
+
+    background:
+        #f8fafc !important;
+}
+
+
+/* ---------------------------------------------------------
+   URL внутри Email/File
+   --------------------------------------------------------- */
+
+.embedded-url-list {
+    display: grid !important;
+
+    grid-template-columns:
+        repeat(
+            2,
+            minmax(0, 1fr)
+        );
+
+    gap:
+        12px !important;
+}
+
+
+.embedded-url-item {
+    min-width: 0;
+
+    padding:
+        18px !important;
+
+    border-radius:
+        15px !important;
+}
+
+
+/* ---------------------------------------------------------
+   Вложения EML
+
+   Это главное изменение:
+   вложения больше не идут
+   одной бесконечной колонкой.
+   --------------------------------------------------------- */
+
+.email-attachment-list {
+    display: grid !important;
+
+    grid-template-columns:
+        repeat(
+            2,
+            minmax(0, 1fr)
+        );
+
+    gap:
+        14px !important;
+
+    align-items:
+        stretch;
+}
+
+
+.email-attachment-item {
+    min-width: 0;
+
+    padding:
+        20px !important;
+
+    border:
+        1px solid
+        #e4e7ec !important;
+
+    border-radius:
+        16px !important;
+
+    background:
+        linear-gradient(
+            145deg,
+            #ffffff,
+            #fbfcfe
+        ) !important;
+
+    box-shadow:
+        0 4px 12px
+        rgba(
+            16,
+            24,
+            40,
+            0.035
+        );
+}
+
+
+.email-attachment-item
+.email-score-grid {
+    grid-template-columns:
+        repeat(
+            2,
+            minmax(0, 1fr)
+        ) !important;
+
+    gap:
+        8px !important;
+}
+
+
+.email-attachment-item
+.email-score-grid
+> div {
+    min-height:
+        88px !important;
+
+    padding:
+        13px !important;
+}
+
+
+.email-attachment-item
+.email-score-grid
+strong {
+    font-size:
+        25px !important;
+}
+
+
+/* ---------------------------------------------------------
+   Metadata inside cards
+   --------------------------------------------------------- */
+
+.embedded-url-details,
+.email-attachment-item
+.url-details {
+    display: grid !important;
+
+    grid-template-columns:
+        repeat(
+            2,
+            minmax(0, 1fr)
+        ) !important;
+
+    gap:
+        1px !important;
+
+    overflow: hidden;
+
+    border:
+        1px solid
+        #e4e7ec !important;
+
+    border-radius:
+        12px !important;
+
+    background:
+        #e4e7ec !important;
+}
+
+
+.embedded-url-details > div,
+.email-attachment-item
+.url-details > div {
+    min-width: 0;
+
+    padding:
+        12px 13px !important;
+
+    border:
+        0 !important;
+
+    background:
+        #ffffff !important;
+}
+
+
+.embedded-url-details dt {
+    margin-bottom: 4px;
+
+    color: #667085;
+
+    font-size:
+        12px !important;
+}
+
+
+.embedded-url-details dd {
+    color: #344054;
+
+    font-size:
+        14px !important;
+
+    overflow-wrap:
+        anywhere;
+}
+
+
+/* ---------------------------------------------------------
+   Evidence
+   --------------------------------------------------------- */
+
+main.page-container
+.analysis-card
+.evidence-list {
+    display: grid !important;
+
+    grid-template-columns:
+        repeat(
+            2,
+            minmax(0, 1fr)
+        ) !important;
+
+    gap:
+        10px !important;
+}
+
+
+/* ---------------------------------------------------------
+   DEEP
+   --------------------------------------------------------- */
+
+#deep-analysis {
+    margin-top:
+        22px;
+
+    border:
+        1px solid
+        #d9d6fe !important;
+
+    background:
+        linear-gradient(
+            135deg,
+            #ffffff,
+            #f9f7ff
+        ) !important;
+
+    box-shadow:
+        0 15px 38px
+        rgba(
+            105,
+            65,
+            198,
+            0.075
+        ) !important;
+}
+
+
+#deep-analysis
+.version-badge {
+    color:
+        #6941c6 !important;
+
+    border-color:
+        #d9d6fe !important;
+
+    background:
+        #f4f3ff !important;
+}
+
+
+#deep-analysis
+.email-score-grid {
+    grid-template-columns:
+        repeat(
+            4,
+            minmax(0, 1fr)
+        ) !important;
+}
+
+
+#deep-analysis
+.email-attachment-list {
+    grid-template-columns:
+        repeat(
+            2,
+            minmax(0, 1fr)
+        ) !important;
+}
+
+
+/* ---------------------------------------------------------
+   Текст
+   --------------------------------------------------------- */
+
+main.page-container
+.analysis-card
+.file-analysis-note {
+    font-size:
+        15px !important;
+
+    line-height:
+        1.6 !important;
+}
+
+
+/* ---------------------------------------------------------
+   Responsive
+   --------------------------------------------------------- */
+
+@media (
+    max-width: 1050px
+) {
+
+    main.page-container
+    > .analysis-card.result-low,
+
+    main.page-container
+    > .analysis-card.result-medium,
+
+    main.page-container
+    > .analysis-card.result-high {
+        grid-template-columns:
+            1fr;
+    }
+
+
+    main.page-container
+    > .analysis-card
+    > .saved-component-section {
+        grid-column:
+            auto !important;
+    }
+
+
+    .email-attachment-list,
+    .embedded-url-list {
+        grid-template-columns:
+            1fr !important;
+    }
+
+
+    .nlp-category-list {
+        grid-template-columns:
+            repeat(
+                2,
+                minmax(0, 1fr)
+            );
+    }
+
+}
+
+
+@media (
+    max-width: 700px
+) {
+
+    .email-auth-grid,
+    .nlp-category-list,
+    .embedded-url-details,
+
+    #deep-analysis
+    .email-score-grid,
+
+    main.page-container
+    .analysis-card
+    .evidence-list {
+        grid-template-columns:
+            1fr !important;
+    }
+
+}

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>{{ page_title }}</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/styles.css') }}?v=11"
+    >
+</head>
+
+<body>
+
+<main class="page-container">
+
+    {% include "partials/admin_header.html" %}
+
+    <header class="page-header">
+
+        <p class="project-label">
+            Сохранённый административный отчёт
+        </p>
+
+        <h1>
+            Анализ файла
+        </h1>
+
+        <p class="page-description">
+            Безопасно сохранённый результат
+            без исходного файла и извлечённого текста.
+        </p>
+
+    </header>
+
+    <div class="history-type-tabs">
+
+        <a href="/history">
+            URL-проверки
+        </a>
+
+        <a href="/history/text">
+            Текстовые сообщения
+        </a>
+
+        <a href="/history/email">
+            Письма
+        </a>
+
+        <a
+            href="/history/files"
+            class="active"
+        >
+            Файлы
+        </a>
+
+    </div>
+
+    <section
+        class="
+            analysis-card
+            result-{{ analysis.risk_level }}
+        "
+    >
+
+        <div class="result-header">
+
+            <div>
+
+                <p class="result-label">
+                    Итоговый результат
+                </p>
+
+                <h2>
+                    {{ analysis.detected_type | upper }}
+                </h2>
+
+            </div>
+
+            <div class="risk-score">
+
+                <strong>
+                    {{ analysis.final_score }}
+                </strong>
+
+                <span>
+                    из 100
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="analysis-identifier">
+
+            <strong>
+                ID:
+            </strong>
+
+            <code>
+                {{ analysis.id }}
+            </code>
+
+        </div>
+
+        <div class="email-score-grid">
+
+            <div>
+                <span>Структура</span>
+                <strong>{{ analysis.structural_score }}</strong>
+            </div>
+
+            <div>
+                <span>Текст</span>
+                <strong>{{ analysis.text_score }}</strong>
+            </div>
+
+            <div>
+                <span>URL</span>
+                <strong>{{ analysis.url_score }}</strong>
+            </div>
+
+            <div>
+                <span>Итог</span>
+                <strong>{{ analysis.final_score }}</strong>
+            </div>
+
+        </div>
+
+        <section class="saved-component-section">
+
+            <h3>
+                Файл
+            </h3>
+
+            <dl class="url-details">
+
+                <div>
+                    <dt>SHA-256</dt>
+
+                    <dd>
+                        <code>
+                            {{ analysis.file_sha256 }}
+                        </code>
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>Реальный формат</dt>
+
+                    <dd>
+                        {{ analysis.detected_type | upper }}
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>Расширение</dt>
+
+                    <dd>
+                        {{ analysis.extension or "—" }}
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>Размер</dt>
+
+                    <dd>
+                        {{ analysis.size_bytes }} байт
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>Страниц</dt>
+
+                    <dd>
+                        {{ analysis.page_count }}
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>Анализ ограничен</dt>
+
+                    <dd>
+                        {% if analysis.analysis_limited %}
+                            Да
+                        {% else %}
+                            Нет
+                        {% endif %}
+                    </dd>
+                </div>
+
+            </dl>
+
+        </section>
+
+        <section class="saved-component-section">
+
+            <h3>
+                Структура PDF
+            </h3>
+
+            <div class="email-auth-grid">
+
+                <div>
+                    <span>JavaScript</span>
+
+                    <strong>
+                        {% if analysis.has_javascript %}
+                            Да
+                        {% else %}
+                            Нет
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Launch</span>
+
+                    <strong>
+                        {% if analysis.has_launch_action %}
+                            Да
+                        {% else %}
+                            Нет
+                        {% endif %}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Embedded files</span>
+
+                    <strong>
+                        {{ analysis.embedded_file_count }}
+                    </strong>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="saved-component-section">
+
+            <h3>
+                URL
+            </h3>
+
+            {% if analysis.url_results %}
+
+                {% for item in analysis.url_results %}
+
+                    <article class="embedded-url-item">
+
+                        <div class="evidence-heading">
+
+                            <strong>
+                                {{ item.get("hostname", "URL") }}
+                            </strong>
+
+                            <span>
+                                {{ item.get("score", 0) }}/100
+                            </span>
+
+                        </div>
+
+                        <code>
+                            {{ item.get("safe_url", "") }}
+                        </code>
+
+                    </article>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p class="empty-evidence">
+                    URL не сохранены.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+        <div class="detail-actions">
+
+            <a
+                href="/history/files"
+                class="secondary-button"
+            >
+                ← К журналу файлов
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

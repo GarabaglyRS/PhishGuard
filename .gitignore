@@ -1,0 +1,66 @@
+
+# Виртуальное окружение
+.venv/
+venv/
+
+# Кэш Python
+__pycache__/
+*.py[cod]
+
+# Секретные настройки и API-ключи
+.env
+.env.*
+!.env.example
+
+# Настройки редактора
+.vscode/
+.idea/
+
+# Кэш инструментов
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Обученные модели
+models/*.pkl
+models/*.joblib
+
+# Большие и локальные данные
+data/raw/*.csv
+data/processed/*.csv
+
+# Локальный кэш NLP-моделей
+models/text/huggingface/
+
+# Логи
+*.log
+logs/
+
+# Локальные базы данных
+data/*.db
+*.sqlite
+*.sqlite3
+
+# Системные файлы Windows
+Thumbs.db
+Desktop.ini
+
+# Кэш загруженных NLP-моделей
+models/**/huggingface/
+
+# Модели машинного обучения
+models/**/*.pkl
+models/**/*.joblib
+
+# Оставляем рабочую URL-модель, если она нужна для запуска
+!models/url/phishing_url_model.joblib
+
+# Экспериментальные модели
+experiments/models/
+
+# Резервные копии
+backups/
+
+# Большие экспериментальные наборы данных
+experiments/data/raw/
+experiments/data/prepared/

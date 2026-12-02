@@ -1,0 +1,83 @@
+{
+  "experiment_stage": "T5.1",
+  "created_at_utc": "2026-10-06T18:38:18.563572+00:00",
+  "rows": 400,
+  "current_threshold": 0.556632,
+  "methodology": {
+    "object": "Logistic Regression raw phishing probability",
+    "thresholds": "0.05–0.95 with step 0.01 plus exact current threshold 0.556632",
+    "important": "This stage evaluates the ML component alone. It does not yet change the final URL risk fusion formula.",
+    "parameter_changed": false,
+    "final_test_used": false
+  },
+  "current": {
+    "threshold": 0.556632,
+    "tp": 160,
+    "tn": 24,
+    "fp": 176,
+    "fn": 40,
+    "recall": 0.8,
+    "fnr": 0.2,
+    "precision": 0.47619047619047616,
+    "fdr": 0.5238095238095238,
+    "fpr": 0.88,
+    "accuracy": 0.46,
+    "f1": 0.5970149253731344
+  },
+  "maximum_f1": {
+    "threshold": 0.77,
+    "tp": 123,
+    "tn": 160,
+    "fp": 40,
+    "fn": 77,
+    "recall": 0.615,
+    "fnr": 0.385,
+    "precision": 0.754601226993865,
+    "fdr": 0.24539877300613497,
+    "fpr": 0.2,
+    "accuracy": 0.7075,
+    "f1": 0.6776859504132232
+  },
+  "max_recall_fpr_le_10pct": {
+    "threshold": 0.83,
+    "tp": 100,
+    "tn": 181,
+    "fp": 19,
+    "fn": 100,
+    "recall": 0.5,
+    "fnr": 0.5,
+    "precision": 0.8403361344537815,
+    "fdr": 0.15966386554621848,
+    "fpr": 0.095,
+    "accuracy": 0.7025,
+    "f1": 0.6269592476489028
+  },
+  "max_recall_fpr_le_20pct": {
+    "threshold": 0.77,
+    "tp": 123,
+    "tn": 160,
+    "fp": 40,
+    "fn": 77,
+    "recall": 0.615,
+    "fnr": 0.385,
+    "precision": 0.754601226993865,
+    "fdr": 0.24539877300613497,
+    "fpr": 0.2,
+    "accuracy": 0.7075,
+    "f1": 0.6776859504132232
+  },
+  "max_recall_fpr_le_30pct": {
+    "threshold": 0.75,
+    "tp": 129,
+    "tn": 148,
+    "fp": 52,
+    "fn": 71,
+    "recall": 0.645,
+    "fnr": 0.355,
+    "precision": 0.712707182320442,
+    "fdr": 0.287292817679558,
+    "fpr": 0.26,
+    "accuracy": 0.6925,
+    "f1": 0.6771653543307087
+  }
+}

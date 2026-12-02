@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>{{ page_title }}</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/styles.css') }}?v=3"
+    >
+</head>
+
+<body>
+    <main class="page-container">
+        {% include "partials/admin_header.html" %}
+
+
+        <header class="page-header">
+            <p class="project-label">
+                Административный раздел
+            </p>
+
+            <h1>
+                Журнал проверок
+            </h1>
+
+            <p class="page-description">
+                Сохранённые результаты проверок,
+                выполненных через веб-интерфейс
+                и API.
+            </p>
+        </header>
+
+        <section class="analysis-card">
+            <form
+    method="get"
+    action="/history"
+    class="history-filters"
+>
+
+<div class="history-type-tabs">
+    <a
+        href="/history"
+        class="active"
+    >
+        URL-проверки
+    </a>
+
+    <a href="/history/text">
+        Текстовые сообщения
+    </a>
+
+        <a href="/history/email">
+        Письма
+    </a>
+    <a href="/history/files">
+    Файлы
+</a>
+
+</div>
+
+    <div class="history-filter-field">
+        <label for="domain">
+            Домен, hostname или URL
+        </label>
+
+        <input
+            id="domain"
+            name="domain"
+            type="text"
+            value="{{ domain_query }}"
+            placeholder="example.com или https://example.com"
+            autocomplete="off"
+        >
+
+        <span class="history-filter-help">
+            Можно указать полный URL —
+            система автоматически извлечёт домен.
+        </span>
+    </div>
+
+    <div class="history-filter-field">
+        <label for="risk_level">
+            Уровень риска
+        </label>
+
+        <select
+            id="risk_level"
+            name="risk_level"
+        >
+            <option
+                value=""
+                {% if not selected_risk_level %}
+                    selected
+                {% endif %}
+            >
+                Все уровни
+            </option>
+
+            <option
+                value="low"
+                {% if selected_risk_level == "low" %}
+                    selected
+                {% endif %}
+            >
+                Низкий
+            </option>
+
+            <option
+                value="medium"
+                {% if selected_risk_level == "medium" %}
+                    selected
+                {% endif %}
+            >
+                Средний
+            </option>
+
+            <option
+                value="high"
+                {% if selected_risk_level == "high" %}
+                    selected
+                {% endif %}
+            >
+                Высокий
+            </option>
+        </select>
+    </div>
+
+    <div class="history-filter-actions">
+        <button
+            type="submit"
+            class="filter-submit-button"
+        >
+            Найти
+        </button>
+
+        <a
+            href="/history"
+            class="filter-reset-button"
+        >
+            Сбросить
+        </a>
+    </div>
+</form>
+
+            <div class="history-summary">
+                <span>
+                    Найдено записей:
+                </span>
+
+                <strong>
+                    {{ history.total_items }}
+                </strong>
+            </div>
+
+            {% if history.items %}
+                <div class="history-table-wrapper">
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Дата и время</th>
+                                <th>URL</th>
+                                <th>Домен</th>
+                                <th>Риск</th>
+                                <th>ML</th>
+                                <th>TI</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in history.items %}
+                                <tr>
+                                    <td>
+                                        {{
+                                            item.created_at.strftime(
+                                                "%d.%m.%Y %H:%M:%S"
+                                            )
+                                        }}
+                                        UTC
+                                    </td>
+
+                                    <td>
+                                        <code>
+                                            {{ item.safe_url }}
+                                        </code>
+                                    </td>
+
+                                    <td>
+                                        {{ item.registered_domain }}
+                                    </td>
+
+                                    <td>
+                                        <span
+                                            class="history-risk
+                                            history-risk-{{ item.risk_level }}"
+                                        >
+                                            {{ item.final_score }}/100
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        {% if item.ml_probability_percent is not none %}
+                                            {{ item.ml_probability_percent }}%
+                                        {% else %}
+                                            Недоступно
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        {% if item.threat_intelligence_matched %}
+                                            Совпадение
+                                        {% else %}
+                                            Нет
+                                        {% endif %}
+                                    </td>
+
+                                    <td>
+                                        <a
+                                            href="/analyses/{{ item.id }}"
+                                            class="table-link"
+                                        >
+                                            Открыть
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+{% if history.total_pages > 1 %}
+    <nav class="pagination">
+
+        {% if previous_page_url %}
+            <a href="{{ previous_page_url }}">
+                ← Предыдущая
+            </a>
+        {% else %}
+            <span class="pagination-disabled">
+                ← Предыдущая
+            </span>
+        {% endif %}
+
+        <span class="pagination-current">
+            Страница
+            {{ history.page }}
+            из
+            {{ history.total_pages }}
+        </span>
+
+        {% if next_page_url %}
+            <a href="{{ next_page_url }}">
+                Следующая →
+            </a>
+        {% else %}
+            <span class="pagination-disabled">
+                Следующая →
+            </span>
+        {% endif %}
+
+    </nav>
+{% endif %}
+                    {% if history.page > 1 %}
+                        <a
+                            href="/history?page={{ history.page - 1 }}&risk_level={{ selected_risk_level or '' }}&domain={{ domain_query }}"
+                        >
+                            ← Предыдущая
+                        </a>
+                    {% endif %}
+
+                    <span>
+                        Страница
+                        {{ history.page }}
+                        из
+                        {{ history.total_pages }}
+                    </span>
+
+                    {% if history.page < history.total_pages %}
+                        <a
+                            href="/history?page={{ history.page + 1 }}&risk_level={{ selected_risk_level or '' }}&domain={{ domain_query }}"
+                        >
+                            Следующая →
+                        </a>
+                    {% endif %}
+                </nav>
+            {% else %}
+                <div class="empty-history">
+                    <h2>
+                        Записи не найдены
+                    </h2>
+
+                    <p>
+                        Измени фильтры или выполни
+                        новый анализ URL.
+                    </p>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+</body>
+</html>

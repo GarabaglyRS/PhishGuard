@@ -1,0 +1,14 @@
+﻿fixture,label,routing_score,current_status,current_requires_full_analysis,reasons
+auto_deep_decision_pdf.json,legitimate,30,analysis_required,True,has_attachment
+auto_deep_medium_pdf.json,legitimate,30,analysis_required,True,has_attachment
+compromised_colleague.json,phishing,75,analysis_required,True,contains_url;credential_request;urgency_or_threat
+decision_messenger_high.json,phishing,45,analysis_required,True,credential_request;urgency_or_threat
+decision_messenger_low.json,legitimate,30,analysis_required,True,external_sender
+decision_messenger_medium.json,legitimate,30,analysis_required,True,first_contact
+decision_messenger_pdf.json,legitimate,30,analysis_required,True,has_attachment
+decision_text_high.json,phishing,45,analysis_required,True,credential_request;urgency_or_threat
+decision_text_low.json,legitimate,30,analysis_required,True,external_sender
+decision_text_medium.json,legitimate,30,analysis_required,True,first_contact
+first_contact.json,legitimate,30,analysis_required,True,first_contact
+known_colleague_attachment.json,legitimate,30,analysis_required,True,has_attachment
+normal_colleague.json,legitimate,0,filtered,False,

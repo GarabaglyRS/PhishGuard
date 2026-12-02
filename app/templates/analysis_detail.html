@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>{{ page_title }}</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/styles.css') }}"
+    >
+</head>
+
+<body>
+    <main class="page-container">
+        {% include "partials/site_header.html" %}
+
+
+        <header class="page-header">
+            <p class="project-label">
+                Сохранённый отчёт
+            </p>
+
+            <h1>
+                Анализ {{ analysis.id }}
+            </h1>
+
+            <p class="page-description">
+                Выполнен
+                {{
+                    analysis.created_at.strftime(
+                        "%d.%m.%Y %H:%M:%S"
+                    )
+                }}
+                UTC
+            </p>
+        </header>
+
+        <section
+            class="analysis-card
+            result-{{ analysis.risk_level }}"
+        >
+            <div class="result-header">
+                <div>
+                    <p class="result-label">
+                        Итоговый результат
+                    </p>
+
+                    <h2>
+                        {% if analysis.risk_level == "low" %}
+                            Низкий уровень риска
+                        {% elif analysis.risk_level == "medium" %}
+                            Подозрительный URL
+                        {% else %}
+                            Высокий риск
+                        {% endif %}
+                    </h2>
+                </div>
+
+                <div class="risk-score">
+                    <strong>
+                        {{ analysis.final_score }}
+                    </strong>
+
+                    <span>из 100</span>
+                </div>
+            </div>
+
+            <div class="score-breakdown">
+                <div>
+                    <span>Эвристики</span>
+                    <strong>
+                        {{ analysis.heuristic_score }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>До whitelist</span>
+                    <strong>
+                        {{ analysis.score_before_trust }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Доверие</span>
+                    <strong>
+                        {{ analysis.trust_adjustment }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>Итог</span>
+                    <strong>
+                        {{ analysis.final_score }}
+                    </strong>
+                </div>
+            </div>
+
+            <dl class="url-details">
+                <div>
+                    <dt>Безопасная версия URL</dt>
+                    <dd>{{ analysis.safe_url }}</dd>
+                </div>
+
+                <div>
+                    <dt>Hostname</dt>
+                    <dd>{{ analysis.hostname }}</dd>
+                </div>
+
+                <div>
+                    <dt>Зарегистрированный домен</dt>
+                    <dd>
+                        {{ analysis.registered_domain }}
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>SHA-256 URL</dt>
+                    <dd>
+                        <code>
+                            {{ analysis.url_sha256 }}
+                        </code>
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>Вердикт</dt>
+                    <dd>{{ analysis.verdict }}</dd>
+                </div>
+
+                <div>
+                    <dt>Версия анализатора</dt>
+                    <dd>
+                        {{ analysis.analyzer_version }}
+                    </dd>
+                </div>
+            </dl>
+
+            <section class="saved-component-section">
+                <h3>Машинное обучение</h3>
+
+                <dl class="url-details">
+                    <div>
+                        <dt>Статус</dt>
+                        <dd>{{ analysis.ml_status }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Модель</dt>
+                        <dd>
+                            {{ analysis.ml_model_name or "Недоступно" }}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Вероятность</dt>
+                        <dd>
+                            {% if analysis.ml_probability_percent is not none %}
+                                {{ analysis.ml_probability_percent }}%
+                            {% else %}
+                                Недоступно
+                            {% endif %}
+                        </dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="saved-component-section">
+                <h3>Threat Intelligence</h3>
+
+                <dl class="url-details">
+                    <div>
+                        <dt>Статус</dt>
+                        <dd>
+                            {{
+                                analysis
+                                .threat_intelligence_status
+                            }}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Совпадение</dt>
+                        <dd>
+                            {% if analysis.threat_intelligence_matched %}
+                                Да
+                            {% else %}
+                                Нет
+                            {% endif %}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>TI-риск</dt>
+                        <dd>
+                            {{
+                                analysis
+                                .threat_intelligence_score
+                                if analysis.threat_intelligence_score is not none
+                                else "Нет"
+                            }}
+                        </dd>
+                    </div>
+                </dl>
+
+                {% if analysis.threat_intelligence_providers %}
+                    <div class="provider-history-list">
+                        {% for provider, provider_status in analysis.threat_intelligence_providers.items() %}
+                            <span>
+                                {{ provider }}:
+                                {{ provider_status }}
+                            </span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </section>
+
+            <section class="saved-component-section">
+                <h3>Обнаруженные признаки</h3>
+
+                {% if analysis.evidence %}
+                    <div class="evidence-list">
+                        {% for item in analysis.evidence %}
+                            <article
+                                class="evidence-item
+                                evidence-{{ item.severity }}"
+                            >
+                                <div class="evidence-heading">
+                                    <strong>
+                                        {{ item.title }}
+                                    </strong>
+
+                                    <span>
+                                        +{{ item.score }}
+                                    </span>
+                                </div>
+
+                                <p>
+                                    {{ item.description }}
+                                </p>
+
+                                <code>
+                                    {{ item.code }}
+                                </code>
+                            </article>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p>
+                        Объяснимые признаки
+                        не были сохранены.
+                    </p>
+                {% endif %}
+            </section>
+
+            {% if analysis.trust_signals %}
+                <section class="saved-component-section">
+                    <h3>Сигналы доверия</h3>
+
+                    {% for item in analysis.trust_signals %}
+                        <article class="trust-item">
+                            <strong>
+                                {{ item.title }}
+                            </strong>
+
+                            <p>
+                                {{ item.description }}
+                            </p>
+
+                            <code>
+                                {{ item.code }}
+                            </code>
+                        </article>
+                    {% endfor %}
+                </section>
+            {% endif %}
+
+            <div class="detail-actions">
+                <a
+                    href="/history"
+                    class="secondary-button"
+                >
+                    ← Вернуться к истории
+                </a>
+
+                <a
+                    href="/"
+                    class="primary-link-button"
+                >
+                    Новый анализ
+                </a>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

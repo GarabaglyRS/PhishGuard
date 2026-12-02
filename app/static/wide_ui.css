@@ -1,0 +1,708 @@
+@import url("/static/result_ui.css?v=1");
+
+
+/* =========================================================
+   PHISHGUARD — WIDE DESKTOP LAYOUT
+   Только визуальный слой.
+   ========================================================= */
+
+
+/* ---------------------------------------------------------
+   Общая рабочая область
+   --------------------------------------------------------- */
+
+main.page-container {
+    width:
+        min(
+            1560px,
+            calc(100% - 44px)
+        ) !important;
+
+    max-width: none !important;
+}
+
+
+/* ---------------------------------------------------------
+   Верхняя навигация
+   --------------------------------------------------------- */
+
+.app-topbar__inner {
+    width: 100%;
+
+    box-sizing: border-box;
+}
+
+
+/* ---------------------------------------------------------
+   Hero manual pages
+   --------------------------------------------------------- */
+
+.pg-manual-hero {
+    grid-template-columns:
+        minmax(0, 1.65fr)
+        minmax(340px, 0.60fr);
+
+    min-height: 410px;
+}
+
+
+.pg-manual-hero__content {
+    padding:
+        50px 48px
+        46px 54px;
+}
+
+
+.pg-manual-hero__description {
+    max-width: 900px;
+
+    font-size: 20px !important;
+
+    line-height: 1.65 !important;
+}
+
+
+.pg-manual-hero__visual {
+    padding:
+        34px 36px;
+}
+
+
+/* ---------------------------------------------------------
+   Главный заголовок
+   --------------------------------------------------------- */
+
+.pg-manual-hero h1 {
+    max-width: 960px;
+
+    font-size:
+        clamp(
+            46px,
+            4.3vw,
+            66px
+        ) !important;
+}
+
+
+/* ---------------------------------------------------------
+   Верхняя метка
+   --------------------------------------------------------- */
+
+.pg-manual-hero__eyebrow {
+    min-height: 36px !important;
+
+    padding:
+        0 14px !important;
+
+    font-size:
+        13px !important;
+
+    letter-spacing:
+        0.075em !important;
+}
+
+
+/* ---------------------------------------------------------
+   Capability cards
+   --------------------------------------------------------- */
+
+.pg-capabilities {
+    gap:
+        11px !important;
+
+    margin-top:
+        30px !important;
+}
+
+
+.pg-capabilities span {
+    min-height:
+        46px !important;
+
+    padding:
+        0 15px 0 8px !important;
+
+    gap:
+        10px !important;
+
+    border-radius:
+        12px !important;
+
+    font-size:
+        15px !important;
+
+    font-weight:
+        700 !important;
+}
+
+
+.pg-capabilities b {
+    width:
+        29px !important;
+
+    height:
+        29px !important;
+
+    font-size:
+        11px !important;
+}
+
+
+/* ---------------------------------------------------------
+   Risk / format chips
+   --------------------------------------------------------- */
+
+.pg-risk-legend {
+    gap:
+        10px !important;
+
+    margin-top:
+        27px !important;
+}
+
+
+.pg-risk-legend__label {
+    margin-right:
+        5px !important;
+
+    font-size:
+        14px !important;
+
+    font-weight:
+        700 !important;
+}
+
+
+.pg-risk-chip,
+.pg-format-chip {
+    min-height:
+        36px !important;
+
+    padding:
+        0 13px !important;
+
+    font-size:
+        13px !important;
+
+    font-weight:
+        800 !important;
+}
+
+
+/* ---------------------------------------------------------
+   Иконка справа
+   --------------------------------------------------------- */
+
+.pg-hero-icon {
+    width:
+        84px !important;
+
+    height:
+        84px !important;
+
+    margin-bottom:
+        28px !important;
+}
+
+
+.pg-hero-icon svg {
+    width:
+        52px !important;
+
+    height:
+        52px !important;
+}
+
+
+/* ---------------------------------------------------------
+   Pipeline справа
+   --------------------------------------------------------- */
+
+.pg-pipeline__eyebrow {
+    margin-bottom:
+        16px !important;
+
+    font-size:
+        12px !important;
+
+    letter-spacing:
+        0.11em !important;
+}
+
+
+.pg-pipeline {
+    gap:
+        8px !important;
+}
+
+
+.pg-pipeline > div {
+    min-height:
+        76px !important;
+
+    grid-template-columns:
+        42px 1fr !important;
+
+    gap:
+        14px !important;
+
+    padding:
+        10px !important;
+}
+
+
+.pg-pipeline > div > span {
+    width:
+        40px !important;
+
+    height:
+        40px !important;
+
+    border-radius:
+        11px !important;
+
+    font-size:
+        13px !important;
+}
+
+
+.pg-pipeline > div:not(:last-child)::after {
+    left:
+        30px !important;
+
+    height:
+        15px !important;
+}
+
+
+.pg-pipeline strong {
+    font-size:
+        17px !important;
+
+    line-height:
+        1.25 !important;
+}
+
+
+.pg-pipeline small {
+    margin-top:
+        4px !important;
+
+    font-size:
+        13px !important;
+
+    line-height:
+        1.45 !important;
+}
+
+
+/* ---------------------------------------------------------
+   Privacy note
+   --------------------------------------------------------- */
+
+.pg-privacy-note {
+    margin-top:
+        26px !important;
+
+    min-height:
+        48px;
+
+    padding:
+        13px 14px
+        13px 41px !important;
+
+    display: flex;
+
+    align-items: center;
+
+    font-size:
+        13px !important;
+
+    line-height:
+        1.5 !important;
+}
+
+
+.pg-privacy-note::before {
+    width:
+        21px !important;
+
+    height:
+        21px !important;
+
+    left:
+        12px !important;
+
+    top:
+        50% !important;
+
+    transform:
+        translateY(-50%);
+
+    font-size:
+        11px !important;
+}
+
+
+/* ---------------------------------------------------------
+   Рабочая карточка анализа
+   --------------------------------------------------------- */
+
+.pg-manual-hero ~ .analysis-card {
+    width: 100%;
+
+    box-sizing: border-box;
+}
+
+
+.analysis-card {
+    padding:
+        38px 40px !important;
+}
+
+
+.analysis-card h2 {
+    font-size:
+        30px !important;
+}
+
+
+.analysis-card .section-description {
+    font-size:
+        18px !important;
+
+    line-height:
+        1.6 !important;
+}
+
+
+.analysis-card label {
+    font-size:
+        17px !important;
+}
+
+
+.field-help,
+.file-analysis-note {
+    font-size:
+        15px !important;
+
+    line-height:
+        1.6 !important;
+}
+
+
+.version-badge {
+    min-height:
+        35px !important;
+
+    padding:
+        0 13px !important;
+
+    font-size:
+        13px !important;
+}
+
+
+/* ---------------------------------------------------------
+   Поля ввода
+   --------------------------------------------------------- */
+
+form[action="/analyze-url"] input {
+    min-height:
+        66px !important;
+
+    font-size:
+        19px !important;
+}
+
+
+form[action="/analyze-url"] button {
+    min-height:
+        66px !important;
+
+    font-size:
+        17px !important;
+}
+
+
+form[action="/analyze-text"] textarea {
+    min-height:
+        320px !important;
+
+    font-size:
+        18px !important;
+}
+
+
+/* ---------------------------------------------------------
+   Email / File upload
+   --------------------------------------------------------- */
+
+form[action="/analyze-email"]
+.email-upload-box,
+form[action="/analyze-file"]
+.email-upload-box {
+    min-height:
+        285px !important;
+}
+
+
+.email-upload-title {
+    font-size:
+        23px !important;
+}
+
+
+.email-upload-description {
+    font-size:
+        17px !important;
+
+    line-height:
+        1.6 !important;
+}
+
+
+/* ---------------------------------------------------------
+   Кнопки
+   --------------------------------------------------------- */
+
+button[type="submit"],
+.email-analyze-button,
+.url-form button {
+    min-height:
+        56px !important;
+
+    padding:
+        0 27px !important;
+
+    font-size:
+        17px !important;
+}
+
+
+/* ---------------------------------------------------------
+   Карточки результатов
+   --------------------------------------------------------- */
+
+.result-card {
+    padding:
+        36px 40px !important;
+}
+
+
+.result-header h2,
+.result-header h3 {
+    font-size:
+        34px !important;
+}
+
+
+.result-label {
+    font-size:
+        14px !important;
+}
+
+
+.risk-score {
+    min-width:
+        135px !important;
+
+    padding:
+        15px 18px !important;
+}
+
+
+.risk-score strong {
+    font-size:
+        50px !important;
+}
+
+
+.risk-score span {
+    font-size:
+        14px !important;
+}
+
+
+.result-summary {
+    font-size:
+        18px !important;
+
+    line-height:
+        1.7 !important;
+}
+
+
+/* ---------------------------------------------------------
+   Component score cards
+   --------------------------------------------------------- */
+
+.score-breakdown,
+.email-score-grid {
+    gap:
+        16px !important;
+}
+
+
+.score-breakdown > div,
+.email-score-grid > div {
+    min-height:
+        122px !important;
+
+    padding:
+        21px !important;
+}
+
+
+.score-breakdown span,
+.email-score-grid span {
+    margin-bottom:
+        9px !important;
+
+    font-size:
+        15px !important;
+
+    font-weight:
+        650 !important;
+}
+
+
+.score-breakdown strong,
+.email-score-grid strong {
+    font-size:
+        34px !important;
+}
+
+
+/* ---------------------------------------------------------
+   Большие мониторы / защита
+   --------------------------------------------------------- */
+
+@media (
+    min-width: 1500px
+) {
+
+    main.page-container {
+        width:
+            min(
+                1580px,
+                calc(100% - 64px)
+            ) !important;
+    }
+
+
+    .app-topbar {
+        margin-bottom:
+            40px !important;
+    }
+
+
+    .pg-manual-hero {
+        min-height:
+            425px;
+    }
+
+
+    .pg-manual-hero__content {
+        padding-left:
+            58px;
+    }
+
+}
+
+
+/* ---------------------------------------------------------
+   Средние ноутбуки
+   --------------------------------------------------------- */
+
+@media (
+    max-width: 1200px
+) {
+
+    main.page-container {
+        width:
+            calc(100% - 30px)
+            !important;
+    }
+
+
+    .pg-manual-hero {
+        grid-template-columns:
+            minmax(0, 1.45fr)
+            minmax(300px, 0.70fr);
+    }
+
+
+    .pg-manual-hero__content {
+        padding:
+            42px 34px;
+    }
+
+
+    .pg-manual-hero__visual {
+        padding:
+            28px;
+    }
+
+}
+
+
+/* ---------------------------------------------------------
+   Tablet
+   --------------------------------------------------------- */
+
+@media (
+    max-width: 960px
+) {
+
+    main.page-container {
+        width:
+            calc(100% - 24px)
+            !important;
+    }
+
+
+    .pg-manual-hero {
+        grid-template-columns:
+            1fr;
+
+        min-height: 0;
+    }
+
+}
+
+
+/* ---------------------------------------------------------
+   Mobile
+   --------------------------------------------------------- */
+
+@media (
+    max-width: 720px
+) {
+
+    main.page-container {
+        width:
+            calc(100% - 16px)
+            !important;
+    }
+
+
+    .analysis-card {
+        padding:
+            23px !important;
+    }
+
+
+    .pg-pipeline strong {
+        font-size:
+            16px !important;
+    }
+
+
+    .pg-pipeline small {
+        font-size:
+            13px !important;
+    }
+
+}

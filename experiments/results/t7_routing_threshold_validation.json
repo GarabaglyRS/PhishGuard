@@ -1,0 +1,221 @@
+{
+  "dataset": {
+    "type": "controlled_labeled_demo_fixtures",
+    "n_all": 13,
+    "n_phishing": 3,
+    "n_legitimate": 10,
+    "limitation": "Controlled demo fixtures, not a prevalence-representative corporate traffic sample."
+  },
+  "threshold_sweep": [
+    {
+      "threshold": 20,
+      "n_all": 13,
+      "n_filtered": 1,
+      "n_analysis_required": 12,
+      "e_compute_percent": 7.69,
+      "n_phishing": 3,
+      "n_phishing_analysis_required": 3,
+      "n_phishing_filtered": 0,
+      "routing_recall_percent": 100.0,
+      "routing_fnr_percent": 0.0,
+      "n_legitimate": 10,
+      "n_legitimate_filtered": 1,
+      "legitimate_filter_rate_percent": 10.0
+    },
+    {
+      "threshold": 25,
+      "n_all": 13,
+      "n_filtered": 1,
+      "n_analysis_required": 12,
+      "e_compute_percent": 7.69,
+      "n_phishing": 3,
+      "n_phishing_analysis_required": 3,
+      "n_phishing_filtered": 0,
+      "routing_recall_percent": 100.0,
+      "routing_fnr_percent": 0.0,
+      "n_legitimate": 10,
+      "n_legitimate_filtered": 1,
+      "legitimate_filter_rate_percent": 10.0
+    },
+    {
+      "threshold": 30,
+      "n_all": 13,
+      "n_filtered": 1,
+      "n_analysis_required": 12,
+      "e_compute_percent": 7.69,
+      "n_phishing": 3,
+      "n_phishing_analysis_required": 3,
+      "n_phishing_filtered": 0,
+      "routing_recall_percent": 100.0,
+      "routing_fnr_percent": 0.0,
+      "n_legitimate": 10,
+      "n_legitimate_filtered": 1,
+      "legitimate_filter_rate_percent": 10.0
+    },
+    {
+      "threshold": 35,
+      "n_all": 13,
+      "n_filtered": 10,
+      "n_analysis_required": 3,
+      "e_compute_percent": 76.92,
+      "n_phishing": 3,
+      "n_phishing_analysis_required": 3,
+      "n_phishing_filtered": 0,
+      "routing_recall_percent": 100.0,
+      "routing_fnr_percent": 0.0,
+      "n_legitimate": 10,
+      "n_legitimate_filtered": 10,
+      "legitimate_filter_rate_percent": 100.0
+    },
+    {
+      "threshold": 40,
+      "n_all": 13,
+      "n_filtered": 10,
+      "n_analysis_required": 3,
+      "e_compute_percent": 76.92,
+      "n_phishing": 3,
+      "n_phishing_analysis_required": 3,
+      "n_phishing_filtered": 0,
+      "routing_recall_percent": 100.0,
+      "routing_fnr_percent": 0.0,
+      "n_legitimate": 10,
+      "n_legitimate_filtered": 10,
+      "legitimate_filter_rate_percent": 100.0
+    }
+  ],
+  "fixture_scores": [
+    {
+      "fixture": "auto_deep_decision_pdf.json",
+      "label": "legitimate",
+      "routing_score": 30,
+      "current_status": "analysis_required",
+      "current_requires_full_analysis": true,
+      "reasons": [
+        "has_attachment"
+      ]
+    },
+    {
+      "fixture": "auto_deep_medium_pdf.json",
+      "label": "legitimate",
+      "routing_score": 30,
+      "current_status": "analysis_required",
+      "current_requires_full_analysis": true,
+      "reasons": [
+        "has_attachment"
+      ]
+    },
+    {
+      "fixture": "compromised_colleague.json",
+      "label": "phishing",
+      "routing_score": 75,
+      "current_status": "analysis_required",
+      "current_requires_full_analysis": true,
+      "reasons": [
+        "contains_url",
+        "credential_request",
+        "urgency_or_threat"
+      ]
+    },
+    {
+      "fixture": "decision_messenger_high.json",
+      "label": "phishing",
+      "routing_score": 45,
+      "current_status": "analysis_required",
+      "current_requires_full_analysis": true,
+      "reasons": [
+        "credential_request",
+        "urgency_or_threat"
+      ]
+    },
+    {
+      "fixture": "decision_messenger_low.json",
+      "label": "legitimate",
+      "routing_score": 30,
+      "current_status": "analysis_required",
+      "current_requires_full_analysis": true,
+      "reasons": [
+        "external_sender"
+      ]
+    },
+    {
+      "fixture": "decision_messenger_medium.json",
+      "label": "legitimate",
+      "routing_score": 30,
+      "current_status": "analysis_required",
+      "current_requires_full_analysis": true,
+      "reasons": [
+        "first_contact"
+      ]
+    },
+    {
+      "fixture": "decision_messenger_pdf.json",
+      "label": "legitimate",
+      "routing_score": 30,
+      "current_status": "analysis_required",
+      "current_requires_full_analysis": true,
+      "reasons": [
+        "has_attachment"
+      ]
+    },
+    {
+      "fixture": "decision_text_high.json",
+      "label": "phishing",
+      "routing_score": 45,
+      "current_status": "analysis_required",
+      "current_requires_full_analysis": true,
+      "reasons": [
+        "credential_request",
+        "urgency_or_threat"
+      ]
+    },
+    {
+      "fixture": "decision_text_low.json",
+      "label": "legitimate",
+      "routing_score": 30,
+      "current_status": "analysis_required",
+      "current_requires_full_analysis": true,
+      "reasons": [
+        "external_sender"
+      ]
+    },
+    {
+      "fixture": "decision_text_medium.json",
+      "label": "legitimate",
+      "routing_score": 30,
+      "current_status": "analysis_required",
+      "current_requires_full_analysis": true,
+      "reasons": [
+        "first_contact"
+      ]
+    },
+    {
+      "fixture": "first_contact.json",
+      "label": "legitimate",
+      "routing_score": 30,
+      "current_status": "analysis_required",
+      "current_requires_full_analysis": true,
+      "reasons": [
+        "first_contact"
+      ]
+    },
+    {
+      "fixture": "known_colleague_attachment.json",
+      "label": "legitimate",
+      "routing_score": 30,
+      "current_status": "analysis_required",
+      "current_requires_full_analysis": true,
+      "reasons": [
+        "has_attachment"
+      ]
+    },
+    {
+      "fixture": "normal_colleague.json",
+      "label": "legitimate",
+      "routing_score": 0,
+      "current_status": "filtered",
+      "current_requires_full_analysis": false,
+      "reasons": []
+    }
+  ],
+  "selection_rule": "Prefer the largest E_compute only among thresholds that preserve RoutingRecall=100% on this controlled labeled set."
+}

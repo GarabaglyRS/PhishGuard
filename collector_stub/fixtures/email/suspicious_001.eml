@@ -1,0 +1,15 @@
+Date: Sat, 12 Sep 2026 10:15:00 +0300
+From: Support Service <support@account-check.example.test>
+To: employee@company.test
+Message-ID: <suspicious-001@account-check.example.test>
+Subject: Срочное подтверждение учетной записи
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Authentication-Results: mail.company.test; spf=fail smtp.mailfrom=account-check.example.test; dkim=fail header.d=account-check.example.test; dmarc=fail header.from=account-check.example.test
+
+Ваша учетная запись будет заблокирована.
+
+Для сохранения доступа необходимо срочно подтвердить данные:
+https://secure-login.example.test/verify
+
+Выполните действие как можно скорее.

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>{{ page_title }}</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/styles.css') }}?v=9"
+    >
+</head>
+
+<body>
+<main class="page-container">
+
+    {% include "partials/admin_header.html" %}
+
+    <header class="page-header">
+        <p class="project-label">
+            Сохранённый административный отчёт
+        </p>
+
+        <h1>
+            Анализ электронного письма
+        </h1>
+
+        <p class="page-description">
+            Безопасно сохранённый результат
+            проверки EML без исходного содержимого письма.
+        </p>
+    </header>
+
+    <div class="history-type-tabs">
+        <a href="/history">
+            URL-проверки
+        </a>
+
+        <a href="/history/text">
+            Текстовые сообщения
+        </a>
+
+        <a
+            href="/history/email"
+            class="active"
+        >
+            Письма
+        </a>
+    </div>
+
+    <section
+        class="analysis-card
+        result-{{ analysis.risk_level }}"
+    >
+
+        <div class="result-header">
+            <div>
+                <p class="result-label">
+                    Итоговый результат
+                </p>
+
+                <h2>
+                    {% if analysis.risk_level == "low" %}
+                        Низкий уровень риска
+                    {% elif analysis.risk_level == "medium" %}
+                        Письмо выглядит подозрительно
+                    {% else %}
+                        Высокий риск фишинга
+                    {% endif %}
+                </h2>
+            </div>
+
+            <div class="risk-score">
+                <strong>
+                    {{ analysis.final_score }}
+                </strong>
+
+                <span>
+                    из 100
+                </span>
+            </div>
+        </div>
+
+        <div class="analysis-identifier">
+            <strong>
+                ID:
+            </strong>
+
+            <code>
+                {{ analysis.id }}
+            </code>
+        </div>
+
+        <div class="email-score-grid">
+
+            <div>
+                <span>Заголовки</span>
+                <strong>{{ analysis.header_score }}</strong>
+            </div>
+
+            <div>
+                <span>Текст</span>
+                <strong>{{ analysis.text_score }}</strong>
+            </div>
+
+            <div>
+                <span>URL</span>
+                <strong>{{ analysis.url_score }}</strong>
+            </div>
+
+            <div>
+                <span>Вложения</span>
+                <strong>{{ analysis.attachment_score }}</strong>
+            </div>
+
+            <div>
+                <span>Итог</span>
+                <strong>{{ analysis.final_score }}</strong>
+            </div>
+
+        </div>
+
+        <section class="saved-component-section">
+            <h3>
+                Сведения о проверке
+            </h3>
+
+            <dl class="url-details">
+
+                <div>
+                    <dt>Дата</dt>
+
+                    <dd>
+                        {{
+                            analysis.created_at.strftime(
+                                "%d.%m.%Y %H:%M:%S"
+                            )
+                        }}
+                        UTC
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>SHA-256 EML</dt>
+
+                    <dd>
+                        <code>
+                            {{ analysis.eml_sha256 }}
+                        </code>
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>Домены From</dt>
+
+                    <dd>
+                        {{
+                            analysis.sender_domains
+                            | join(", ")
+                            if analysis.sender_domains
+                            else "—"
+                        }}
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>Домены Reply-To</dt>
+
+                    <dd>
+                        {{
+                            analysis.reply_to_domains
+                            | join(", ")
+                            if analysis.reply_to_domains
+                            else "—"
+                        }}
+                    </dd>
+                </div>
+
+                <div>
+                    <dt>Домены Return-Path</dt>
+
+                    <dd>
+                        {{
+                            analysis.return_path_domains
+                            | join(", ")
+                            if analysis.return_path_domains
+                            else "—"
+                        }}
+                    </dd>
+                </div>
+
+            </dl>
+        </section>
+
+        <section class="saved-component-section">
+
+            <h3>
+                Аутентификация
+            </h3>
+
+            <div class="email-auth-grid">
+
+                <div>
+                    <span>SPF</span>
+                    <strong>
+                        {{
+                            analysis.spf_results
+                            | join(", ")
+                            if analysis.spf_results
+                            else "нет данных"
+                        }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>DKIM</span>
+                    <strong>
+                        {{
+                            analysis.dkim_results
+                            | join(", ")
+                            if analysis.dkim_results
+                            else "нет данных"
+                        }}
+                    </strong>
+                </div>
+
+                <div>
+                    <span>DMARC</span>
+                    <strong>
+                        {{
+                            analysis.dmarc_results
+                            | join(", ")
+                            if analysis.dmarc_results
+                            else "нет данных"
+                        }}
+                    </strong>
+                </div>
+
+            </div>
+
+        </section>
+
+        <section class="saved-component-section">
+
+            <h3>
+                URL
+            </h3>
+
+            {% if analysis.url_results %}
+
+                {% for item in analysis.url_results %}
+
+                    <article class="embedded-url-item">
+
+                        <div class="evidence-heading">
+                            <strong>
+                                {{ item.get("hostname", "URL") }}
+                            </strong>
+
+                            <span>
+                                {{ item.get("score", 0) }}/100
+                            </span>
+                        </div>
+
+                        <p>
+                            <code>
+                                {{ item.get("safe_url", "") }}
+                            </code>
+                        </p>
+
+                    </article>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p class="empty-evidence">
+                    URL отсутствуют.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+        <section class="saved-component-section">
+
+            <h3>
+                Вложения
+            </h3>
+
+            {% if analysis.attachment_results %}
+
+                {% for item in analysis.attachment_results %}
+
+                    <article class="email-attachment-item">
+
+                        <strong>
+                            {{ item.get("extension") or "без расширения" }}
+                        </strong>
+
+                        <p>
+                            MIME:
+                            {{ item.get("content_type", "—") }}
+                        </p>
+
+                        <p>
+                            Размер:
+                            {{ item.get("size_bytes", 0) }}
+                            байт
+                        </p>
+
+                        <p>
+                            SHA-256:
+                            <code>
+                                {{ item.get("sha256", "") }}
+                            </code>
+                        </p>
+
+                    </article>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p class="empty-evidence">
+                    Вложения отсутствуют.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+        <div class="detail-actions">
+
+            <a
+                href="/history/email"
+                class="secondary-button"
+            >
+                ← К журналу писем
+            </a>
+
+        </div>
+
+    </section>
+
+</main>
+</body>
+</html>

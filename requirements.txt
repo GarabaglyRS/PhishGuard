@@ -1,0 +1,20 @@
+fastapi[standard]
+jinja2
+tldextract
+pytest
+rapidfuzz # вычисление расстояний между строками 
+pandas
+numpy
+scikit-learn
+joblib
+matplotlib
+requests
+python-dotenv
+SQLAlchemy
+alembic
+psycopg[binary]
+torch
+transformers
+sentencepiece
+python-multipart
+pypdf>=6.14,<7

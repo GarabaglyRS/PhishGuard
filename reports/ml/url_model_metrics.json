@@ -1,0 +1,178 @@
+{
+  "trained_at": "2026-08-02T18:09:13.439615+00:00",
+  "dataset": {
+    "rows": 446356,
+    "unique_domains": 132812,
+    "phishing_share": 0.225777
+  },
+  "splits": {
+    "train_rows": 287989,
+    "validation_rows": 70352,
+    "test_rows": 88015,
+    "train_domains": 84999,
+    "validation_domains": 21250,
+    "test_domains": 26563
+  },
+  "candidates": [
+    {
+      "model_name": "logistic_regression",
+      "feature_set": "with_https",
+      "feature_count": 35,
+      "validation": {
+        "threshold": 0.904577,
+        "accuracy": 0.995395,
+        "precision": 0.993541,
+        "recall": 0.986435,
+        "f1": 0.989975,
+        "roc_auc": 0.997357,
+        "average_precision": 0.996652,
+        "confusion_matrix": {
+          "true_negative": 54030,
+          "false_positive": 104,
+          "false_negative": 220,
+          "true_positive": 15998
+        }
+      },
+      "test": {
+        "threshold": 0.904577,
+        "accuracy": 0.993433,
+        "precision": 0.987757,
+        "recall": 0.982963,
+        "f1": 0.985354,
+        "roc_auc": 0.996368,
+        "average_precision": 0.995617,
+        "confusion_matrix": {
+          "true_negative": 67993,
+          "false_positive": 241,
+          "false_negative": 337,
+          "true_positive": 19444
+        }
+      }
+    },
+    {
+      "model_name": "random_forest",
+      "feature_set": "with_https",
+      "feature_count": 35,
+      "validation": {
+        "threshold": 0.377252,
+        "accuracy": 0.99494,
+        "precision": 0.992792,
+        "recall": 0.985202,
+        "f1": 0.988982,
+        "roc_auc": 0.998577,
+        "average_precision": 0.997717,
+        "confusion_matrix": {
+          "true_negative": 54018,
+          "false_positive": 116,
+          "false_negative": 240,
+          "true_positive": 15978
+        }
+      },
+      "test": {
+        "threshold": 0.377252,
+        "accuracy": 0.996387,
+        "precision": 0.993659,
+        "recall": 0.990243,
+        "f1": 0.991948,
+        "roc_auc": 0.998828,
+        "average_precision": 0.998124,
+        "confusion_matrix": {
+          "true_negative": 68109,
+          "false_positive": 125,
+          "false_negative": 193,
+          "true_positive": 19588
+        }
+      }
+    },
+    {
+      "model_name": "logistic_regression",
+      "feature_set": "without_https",
+      "feature_count": 34,
+      "validation": {
+        "threshold": 0.556632,
+        "accuracy": 0.983511,
+        "precision": 0.960489,
+        "recall": 0.968307,
+        "f1": 0.964382,
+        "roc_auc": 0.990936,
+        "average_precision": 0.986198,
+        "confusion_matrix": {
+          "true_negative": 53488,
+          "false_positive": 646,
+          "false_negative": 514,
+          "true_positive": 15704
+        }
+      },
+      "test": {
+        "threshold": 0.556632,
+        "accuracy": 0.983094,
+        "precision": 0.958356,
+        "recall": 0.966786,
+        "f1": 0.962553,
+        "roc_auc": 0.990597,
+        "average_precision": 0.984673,
+        "confusion_matrix": {
+          "true_negative": 67403,
+          "false_positive": 831,
+          "false_negative": 657,
+          "true_positive": 19124
+        }
+      }
+    },
+    {
+      "model_name": "random_forest",
+      "feature_set": "without_https",
+      "feature_count": 34,
+      "validation": {
+        "threshold": 0.480855,
+        "accuracy": 0.968871,
+        "precision": 0.94191,
+        "recall": 0.921815,
+        "f1": 0.931754,
+        "roc_auc": 0.99079,
+        "average_precision": 0.979415,
+        "confusion_matrix": {
+          "true_negative": 53212,
+          "false_positive": 922,
+          "false_negative": 1268,
+          "true_positive": 14950
+        }
+      },
+      "test": {
+        "threshold": 0.480855,
+        "accuracy": 0.96404,
+        "precision": 0.919596,
+        "recall": 0.920479,
+        "f1": 0.920037,
+        "roc_auc": 0.988665,
+        "average_precision": 0.97591,
+        "confusion_matrix": {
+          "true_negative": 66642,
+          "false_positive": 1592,
+          "false_negative": 1573,
+          "true_positive": 18208
+        }
+      }
+    }
+  ],
+  "selected_for_deployment": {
+    "model_name": "logistic_regression",
+    "feature_set": "without_https",
+    "decision_threshold": 0.556632,
+    "final_test_metrics": {
+      "threshold": 0.556632,
+      "accuracy": 0.983719,
+      "precision": 0.961469,
+      "recall": 0.966281,
+      "f1": 0.963869,
+      "roc_auc": 0.990773,
+      "average_precision": 0.985776,
+      "confusion_matrix": {
+        "true_negative": 67468,
+        "false_positive": 766,
+        "false_negative": 667,
+        "true_positive": 19114
+      }
+    }
+  }
+}

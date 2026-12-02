@@ -1,0 +1,3524 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {{ page_title }}
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/styles.css') }}?v=25"
+    >
+    <link
+    rel="stylesheet"
+    href="{{ url_for('static', path='/job_detail_ui.css') }}?v=1"
+>
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', path='/employee_detail_ui.css') }}?v=1"
+>
+
+</head>
+
+<script
+    src="{{ url_for('static', path='/employee_detail_ui.js') }}?v=1"
+    defer
+></script>
+
+<body>
+
+<main class="page-container">
+
+    {% include "partials/user_header.html" %}
+
+
+    <header class="page-header">
+
+        <p class="project-label">
+            Моя проверка
+        </p>
+
+        <h1>
+
+            {% if job.analysis_type == "url" %}
+
+                Результат анализа URL
+
+            {% elif job.analysis_type == "text" %}
+
+                Результат анализа текста
+
+            {% elif job.analysis_type == "email" %}
+
+                Результат анализа письма
+
+            {% elif job.analysis_type == "file" %}
+
+                Результат анализа файла
+
+            {% else %}
+
+                Результат проверки
+
+            {% endif %}
+
+        </h1>
+
+        <p class="page-description">
+
+            Идентификатор задания:
+
+            <code>
+                {{ job.id }}
+            </code>
+
+        </p>
+
+    </header>
+
+
+    {% if job.status in ["queued", "running"] %}
+
+        <section class="analysis-card">
+
+            <div class="section-heading">
+
+                <div>
+
+                    <p class="result-label">
+                        Выполняется анализ
+                    </p>
+
+                    <h2>
+                        Проверка ещё не завершена
+                    </h2>
+
+                    <p
+                        class="section-description"
+                        id="job-stage"
+                    >
+                        {{ job.current_stage }}
+                    </p>
+
+                </div>
+
+                <span
+                    class="version-badge"
+                    id="job-progress-label"
+                >
+                    {{ job.progress }}%
+                </span>
+
+            </div>
+
+
+            <div class="risk-progress">
+
+                <div
+                    class="risk-progress-value"
+                    id="job-progress-bar"
+                    style="width: {{ job.progress }}%;"
+                ></div>
+
+            </div>
+
+
+            <p class="file-analysis-note">
+
+                Можно перейти в другой раздел.
+                Проверка продолжит выполняться,
+                а готовый результат сохранится
+                в «Моих проверках».
+
+            </p>
+
+        </section>
+
+
+    {% elif job.status == "failed" %}
+
+        <section class="error-card">
+
+            <h2>
+                Анализ завершился ошибкой
+            </h2>
+
+            <p>
+
+                {{
+                    job.error_message
+                    or
+                    "Не удалось завершить проверку."
+                }}
+
+            </p>
+
+        </section>
+
+
+    {% elif
+        job.status == "completed"
+        and
+        analysis
+    %}
+
+        <section
+            class="
+                analysis-card
+                result-{{ job.result_risk_level }}
+            "
+        >
+
+            <div class="result-header">
+
+                <div>
+
+                    <p class="result-label">
+                        Результат проверки
+                    </p>
+
+                    <h2>
+
+                        {% if job.result_risk_level == "low" %}
+
+                            Низкий уровень риска
+
+                        {% elif job.result_risk_level == "medium" %}
+
+                            Обнаружены подозрительные признаки
+
+                        {% else %}
+
+                            Высокий уровень риска
+
+                        {% endif %}
+
+                    </h2>
+
+                </div>
+
+
+                <div class="risk-score">
+
+                    <strong>
+                        {{ job.result_score }}
+                    </strong>
+
+                    <span>
+                        из 100
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="risk-progress">
+
+                <div
+                    class="risk-progress-value"
+                    style="width: {{ job.result_score or 0 }}%;"
+                ></div>
+
+            </div>
+
+
+            <div class="analysis-identifier">
+
+                <strong>
+                    Идентификатор результата:
+                </strong>
+
+                <code>
+                    {{ job.result_record_id }}
+                </code>
+
+            </div>
+
+
+            {% if job.analysis_type == "url" %}
+
+                {% set providers =
+                    analysis.get(
+                        "threat_intelligence_providers"
+                    )
+                    or {}
+                %}
+
+
+                <div class="email-score-grid">
+
+                    <div>
+
+                        <span>
+                            Эвристики
+                        </span>
+
+                        <strong>
+                            {{
+                                analysis.get(
+                                    "heuristic_score",
+                                    0
+                                )
+                            }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            ML
+                        </span>
+
+                        <strong>
+
+                            {% if analysis.get("ml_probability") is not none %}
+
+                                {{
+                                    (
+                                        analysis.get(
+                                            "ml_probability"
+                                        )
+                                        * 100
+                                    )
+                                    | round(2)
+                                }}%
+
+                            {% else %}
+
+                                —
+
+                            {% endif %}
+
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Риск до whitelist
+                        </span>
+
+                        <strong>
+                            {{
+                                analysis.get(
+                                    "score_before_trust",
+                                    0
+                                )
+                            }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Корректировка доверия
+                        </span>
+
+                        <strong>
+                            {{
+                                analysis.get(
+                                    "trust_adjustment",
+                                    0
+                                )
+                            }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Итог
+                        </span>
+
+                        <strong>
+                            {{
+                                analysis.get(
+                                    "final_score",
+                                    job.result_score
+                                )
+                            }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <section class="saved-component-section">
+
+                    <h3>
+                        URL
+                    </h3>
+
+                    <dl class="url-details">
+
+                        <div>
+
+                            <dt>
+                                Privacy-safe URL
+                            </dt>
+
+                            <dd>
+                                {{
+                                    analysis.get(
+                                        "safe_url",
+                                        "—"
+                                    )
+                                }}
+                            </dd>
+
+                        </div>
+
+
+                        <div>
+
+                            <dt>
+                                Hostname
+                            </dt>
+
+                            <dd>
+                                {{
+                                    analysis.get(
+                                        "hostname",
+                                        "—"
+                                    )
+                                }}
+                            </dd>
+
+                        </div>
+
+
+                        <div>
+
+                            <dt>
+                                Основной домен
+                            </dt>
+
+                            <dd>
+                                {{
+                                    analysis.get(
+                                        "registered_domain",
+                                        "—"
+                                    )
+                                }}
+                            </dd>
+
+                        </div>
+
+
+                        <div>
+
+                            <dt>
+                                SHA-256 URL
+                            </dt>
+
+                            <dd>
+                                <code>
+                                    {{
+                                        analysis.get(
+                                            "url_sha256",
+                                            "—"
+                                        )
+                                    }}
+                                </code>
+                            </dd>
+
+                        </div>
+
+                    </dl>
+
+                </section>
+
+
+                <section class="saved-component-section">
+
+                    <h3>
+                        Машинное обучение
+                    </h3>
+
+                    <div class="email-auth-grid">
+
+                        <div>
+
+                            <span>
+                                Статус ML
+                            </span>
+
+                            <strong>
+                                {{
+                                    analysis.get(
+                                        "ml_status",
+                                        "—"
+                                    )
+                                }}
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Модель
+                            </span>
+
+                            <strong>
+                                {{
+                                    analysis.get(
+                                        "ml_model_name",
+                                        "—"
+                                    )
+                                    or "—"
+                                }}
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Вероятность
+                            </span>
+
+                            <strong>
+
+                                {% if analysis.get("ml_probability") is not none %}
+
+                                    {{
+                                        (
+                                            analysis.get(
+                                                "ml_probability"
+                                            )
+                                            * 100
+                                        )
+                                        | round(2)
+                                    }}%
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <section class="saved-component-section">
+
+                    <h3>
+                        Threat Intelligence
+                    </h3>
+
+                    <div class="email-auth-grid">
+
+                        <div>
+
+                            <span>
+                                Общий статус
+                            </span>
+
+                            <strong>
+                                {{
+                                    analysis.get(
+                                        "threat_intelligence_status",
+                                        "—"
+                                    )
+                                }}
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Совпадение
+                            </span>
+
+                            <strong>
+
+                                {% if analysis.get("threat_intelligence_matched") %}
+
+                                    Обнаружено
+
+                                {% else %}
+
+                                    Нет
+
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                TI-риск
+                            </span>
+
+                            <strong>
+
+                                {% if analysis.get("threat_intelligence_score") is not none %}
+
+                                    {{
+                                        analysis.get(
+                                            "threat_intelligence_score"
+                                        )
+                                    }}
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <section class="saved-component-section">
+
+                    <h3>
+                        Источники Threat Intelligence
+                    </h3>
+
+                    <div class="email-auth-grid">
+
+                        <div>
+
+                            <span>
+                                Local Indicators
+                            </span>
+
+                            <strong>
+                                {{
+                                    providers.get(
+                                        "local_indicators",
+                                        "—"
+                                    )
+                                }}
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Google Safe Browsing v5
+                            </span>
+
+                            <strong>
+                                {{
+                                    providers.get(
+                                        "google_safe_browsing_v5",
+                                        "—"
+                                    )
+                                }}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <p class="file-analysis-note">
+
+                        В существующей истории хранится
+                        статус каждого TI-провайдера
+                        и общий результат TI.
+
+                        Отдельный provider-specific
+                        флаг совпадения для старых записей
+                        не сохранялся, поэтому
+                        он здесь не выдумывается.
+
+                    </p>
+
+                </section>
+
+
+                {% if analysis.get("trust_signals") %}
+
+                    <section class="saved-component-section">
+
+                        <h3>
+                            Сигналы доверия
+                        </h3>
+
+                        <div class="evidence-list">
+
+                            {% for item in analysis.get("trust_signals", []) %}
+
+                                <article class="trust-item">
+
+                                    <div class="evidence-heading">
+
+                                        <strong>
+                                            {{
+                                                item.get(
+                                                    "title",
+                                                    item.get(
+                                                        "code",
+                                                        "Сигнал доверия"
+                                                    )
+                                                )
+                                            }}
+                                        </strong>
+
+                                        {% if item.get("applied_adjustment") is not none %}
+
+                                            <span>
+                                                {{
+                                                    item.get(
+                                                        "applied_adjustment"
+                                                    )
+                                                }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+
+                                    {% if item.get("code") %}
+
+                                        <code>
+                                            {{ item.get("code") }}
+                                        </code>
+
+                                    {% endif %}
+
+                                </article>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </section>
+
+                {% endif %}
+
+
+                {% if analysis.get("evidence") %}
+
+                    <section class="saved-component-section">
+
+                        <h3>
+                            Объяснимые признаки
+                        </h3>
+
+                        <div class="evidence-list">
+
+                            {% for item in analysis.get("evidence", []) %}
+
+                                <article
+                                    class="
+                                        evidence-item
+                                        evidence-{{ item.get('severity', 'low') }}
+                                    "
+                                >
+
+                                    <div class="evidence-heading">
+
+                                        <strong>
+                                            {{
+                                                item.get(
+                                                    "title",
+                                                    item.get(
+                                                        "code",
+                                                        "Признак"
+                                                    )
+                                                )
+                                            }}
+                                        </strong>
+
+                                        {% if item.get("score") is not none %}
+
+                                            <span>
+                                                +{{ item.get("score") }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+
+                                    {% if item.get("code") %}
+
+                                        <code>
+                                            {{ item.get("code") }}
+                                        </code>
+
+                                    {% endif %}
+
+                                </article>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </section>
+
+                {% endif %}
+
+
+                <dl class="url-details">
+
+                    <div>
+
+                        <dt>
+                            Версия анализатора
+                        </dt>
+
+                        <dd>
+                            {{
+                                analysis.get(
+                                    "analyzer_version",
+                                    "—"
+                                )
+                            }}
+                        </dd>
+
+                    </div>
+
+                </dl>
+
+
+            {% elif job.analysis_type == "text" %}
+
+                <div class="email-score-grid">
+
+                    <div>
+
+                        <span>
+                            Эвристики
+                        </span>
+
+                        <strong>
+                            {{
+                                analysis.get(
+                                    "heuristic_score",
+                                    0
+                                )
+                            }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            NLP
+                        </span>
+
+                        <strong>
+                            {{
+                                analysis.get(
+                                    "nlp_score",
+                                    0
+                                )
+                            }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            URL
+                        </span>
+
+                        <strong>
+                            {{
+                                analysis.get(
+                                    "max_url_score",
+                                    0
+                                )
+                            }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Итог
+                        </span>
+
+                        <strong>
+                            {{
+                                analysis.get(
+                                    "final_score",
+                                    job.result_score
+                                )
+                            }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <section class="saved-component-section">
+
+                    <h3>
+                        NLP-анализ
+                    </h3>
+
+                    <dl class="url-details">
+
+                        <div>
+
+                            <dt>
+                                Статус NLP
+                            </dt>
+
+                            <dd>
+                                {{
+                                    analysis.get(
+                                        "nlp_status",
+                                        "—"
+                                    )
+                                }}
+                            </dd>
+
+                        </div>
+
+
+                        <div>
+
+                            <dt>
+                                NLP-модель
+                            </dt>
+
+                            <dd>
+                                {{
+                                    analysis.get(
+                                        "nlp_model_name",
+                                        "—"
+                                    )
+                                    or "—"
+                                }}
+                            </dd>
+
+                        </div>
+
+
+                        <div>
+
+                            <dt>
+                                Оценка класса «фишинг»
+                            </dt>
+
+                            <dd>
+
+                                {% if analysis.get("nlp_phishing_probability") is not none %}
+
+                                    {{
+                                        (
+                                            analysis.get(
+                                                "nlp_phishing_probability"
+                                            )
+                                            * 100
+                                        )
+                                        | round(2)
+                                    }}%
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </dd>
+
+                        </div>
+
+
+                        <div>
+
+                            <dt>
+                                Найдено URL
+                            </dt>
+
+                            <dd>
+                                {{
+                                    analysis.get(
+                                        "extracted_url_count",
+                                        0
+                                    )
+                                }}
+                            </dd>
+
+                        </div>
+
+                    </dl>
+
+                </section>
+
+
+                {% if analysis.get("nlp_categories") %}
+
+                    <section class="saved-component-section">
+
+                        <h3>
+                            Семантические категории
+                        </h3>
+
+                        <div class="nlp-category-list">
+
+                            {% for item in analysis.get("nlp_categories", []) %}
+
+                                <article class="nlp-category-item">
+
+                                    <div>
+
+                                        <strong>
+                                            {{
+                                                item.get(
+                                                    "label",
+                                                    "Категория"
+                                                )
+                                            }}
+                                        </strong>
+
+                                        <span>
+                                            {{
+                                                item.get(
+                                                    "score_percent",
+                                                    0
+                                                )
+                                            }}%
+                                        </span>
+
+                                    </div>
+
+
+                                    {% if item.get("detected") %}
+
+                                        <small>
+                                            Выраженный смысловой признак
+                                        </small>
+
+                                    {% endif %}
+
+                                </article>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </section>
+
+                {% endif %}
+
+
+                {% if analysis.get("evidence") %}
+
+                    <section class="saved-component-section">
+
+                        <h3>
+                            Объяснимые признаки
+                        </h3>
+
+                        <div class="evidence-list">
+
+                            {% for item in analysis.get("evidence", []) %}
+
+                                <article
+                                    class="
+                                        evidence-item
+                                        evidence-{{ item.get('severity', 'low') }}
+                                    "
+                                >
+
+                                    <div class="evidence-heading">
+
+                                        <strong>
+                                            {{
+                                                item.get(
+                                                    "title",
+                                                    item.get(
+                                                        "code",
+                                                        "Признак"
+                                                    )
+                                                )
+                                            }}
+                                        </strong>
+
+                                        {% if item.get("score") is not none %}
+
+                                            <span>
+                                                +{{ item.get("score") }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+
+                                    {% if item.get("code") %}
+
+                                        <code>
+                                            {{ item.get("code") }}
+                                        </code>
+
+                                    {% endif %}
+
+                                </article>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </section>
+
+                {% endif %}
+
+
+                {% if analysis.get("url_results") %}
+
+                    <section class="saved-component-section">
+
+                        <h3>
+                            URL в сообщении
+                        </h3>
+
+                        <div class="embedded-url-list">
+
+                            {% for item in analysis.get("url_results", []) %}
+
+                                <article
+                                    class="
+                                        embedded-url-item
+                                        embedded-url-{{ item.get('risk_level', 'low') }}
+                                    "
+                                >
+
+                                    <div class="evidence-heading">
+
+                                        <strong>
+                                            {{
+                                                item.get(
+                                                    "hostname",
+                                                    "URL"
+                                                )
+                                            }}
+                                        </strong>
+
+                                        <span>
+                                            {{
+                                                item.get(
+                                                    "score",
+                                                    0
+                                                )
+                                            }}/100
+                                        </span>
+
+                                    </div>
+
+
+                                    {% if item.get("safe_url") %}
+
+                                        <code>
+                                            {{ item.get("safe_url") }}
+                                        </code>
+
+                                    {% endif %}
+
+                                </article>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </section>
+
+                {% endif %}
+
+
+                <dl class="url-details">
+
+                    <div>
+
+                        <dt>
+                            Количество символов
+                        </dt>
+
+                        <dd>
+                            {{
+                                analysis.get(
+                                    "text_length",
+                                    0
+                                )
+                            }}
+                        </dd>
+
+                    </div>
+
+
+                    <div>
+
+                        <dt>
+                            Количество слов
+                        </dt>
+
+                        <dd>
+                            {{
+                                analysis.get(
+                                    "word_count",
+                                    0
+                                )
+                            }}
+                        </dd>
+
+                    </div>
+
+
+                    <div>
+
+                        <dt>
+                            Версия анализатора
+                        </dt>
+
+                        <dd>
+                            {{
+                                analysis.get(
+                                    "analyzer_version",
+                                    "—"
+                                )
+                            }}
+                        </dd>
+
+                    </div>
+
+                </dl>
+
+
+            {% elif job.analysis_type == "email" %}
+
+                <div class="email-score-grid">
+
+                    <div>
+
+                        <span>
+                            Заголовки
+                        </span>
+
+                        <strong>
+                            {{
+                                analysis.get(
+                                    "header_score",
+                                    0
+                                )
+                            }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Текст
+                        </span>
+
+                        <strong>
+                            {{
+                                analysis.get(
+                                    "text_score",
+                                    0
+                                )
+                            }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            URL
+                        </span>
+
+                        <strong>
+                            {{
+                                analysis.get(
+                                    "url_score",
+                                    0
+                                )
+                            }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Вложения
+                        </span>
+
+                        <strong>
+                            {{
+                                analysis.get(
+                                    "attachment_score",
+                                    0
+                                )
+                            }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Итог
+                        </span>
+
+                        <strong>
+                            {{
+                                analysis.get(
+                                    "final_score",
+                                    job.result_score
+                                )
+                            }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <section class="saved-component-section">
+
+                    <h3>
+                        Аутентификация отправителя
+                    </h3>
+
+                    <div class="email-auth-grid">
+
+                        <div>
+
+                            <span>
+                                SPF
+                            </span>
+
+                            <strong>
+
+                                {% if analysis.get("spf_results") %}
+
+                                    {{
+                                        analysis
+                                        .get(
+                                            "spf_results",
+                                            []
+                                        )
+                                        | join(", ")
+                                    }}
+
+                                {% else %}
+
+                                    не указан
+
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                DKIM
+                            </span>
+
+                            <strong>
+
+                                {% if analysis.get("dkim_results") %}
+
+                                    {{
+                                        analysis
+                                        .get(
+                                            "dkim_results",
+                                            []
+                                        )
+                                        | join(", ")
+                                    }}
+
+                                {% else %}
+
+                                    не указан
+
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                DMARC
+                            </span>
+
+                            <strong>
+
+                                {% if analysis.get("dmarc_results") %}
+
+                                    {{
+                                        analysis
+                                        .get(
+                                            "dmarc_results",
+                                            []
+                                        )
+                                        | join(", ")
+                                    }}
+
+                                {% else %}
+
+                                    не указан
+
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <p class="file-analysis-note">
+
+                        Значения SPF/DKIM/DMARC
+                        получены из заголовков
+                        загруженного EML.
+
+                        Они не являются независимой
+                        DNS-проверкой.
+
+                    </p>
+
+                </section>
+
+
+                <section class="saved-component-section">
+
+                    <h3>
+                        Домены отправителя
+                    </h3>
+
+                    <dl class="url-details">
+
+                        <div>
+
+                            <dt>
+                                From
+                            </dt>
+
+                            <dd>
+
+                                {% if analysis.get("sender_domains") %}
+
+                                    {{
+                                        analysis
+                                        .get(
+                                            "sender_domains",
+                                            []
+                                        )
+                                        | join(", ")
+                                    }}
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </dd>
+
+                        </div>
+
+
+                        <div>
+
+                            <dt>
+                                Reply-To
+                            </dt>
+
+                            <dd>
+
+                                {% if analysis.get("reply_to_domains") %}
+
+                                    {{
+                                        analysis
+                                        .get(
+                                            "reply_to_domains",
+                                            []
+                                        )
+                                        | join(", ")
+                                    }}
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </dd>
+
+                        </div>
+
+
+                        <div>
+
+                            <dt>
+                                Return-Path
+                            </dt>
+
+                            <dd>
+
+                                {% if analysis.get("return_path_domains") %}
+
+                                    {{
+                                        analysis
+                                        .get(
+                                            "return_path_domains",
+                                            []
+                                        )
+                                        | join(", ")
+                                    }}
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </dd>
+
+                        </div>
+
+
+                        <div>
+
+                            <dt>
+                                Received
+                            </dt>
+
+                            <dd>
+                                {{
+                                    analysis.get(
+                                        "received_header_count",
+                                        0
+                                    )
+                                }}
+                                заголовков
+                            </dd>
+
+                        </div>
+
+                    </dl>
+
+                </section>
+
+
+                <section class="saved-component-section">
+
+                    <h3>
+                        Анализ текста письма
+                    </h3>
+
+                    <div class="email-score-grid">
+
+                        <div>
+
+                            <span>
+                                Текст
+                            </span>
+
+                            <strong>
+                                {{
+                                    analysis.get(
+                                        "text_score",
+                                        0
+                                    )
+                                }}
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Эвристики
+                            </span>
+
+                            <strong>
+                                {{
+                                    analysis.get(
+                                        "text_heuristic_score",
+                                        0
+                                    )
+                                }}
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                NLP
+                            </span>
+
+                            <strong>
+                                {{
+                                    analysis.get(
+                                        "text_nlp_score",
+                                        0
+                                    )
+                                }}
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Статус NLP
+                            </span>
+
+                            <strong>
+                                {{
+                                    analysis.get(
+                                        "text_nlp_status",
+                                        "—"
+                                    )
+                                    or "—"
+                                }}
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Оценка класса «фишинг»
+                            </span>
+
+                            <strong>
+
+                                {% if analysis.get("text_nlp_phishing_score") is not none %}
+
+                                    {{
+                                        (
+                                            analysis.get(
+                                                "text_nlp_phishing_score"
+                                            )
+                                            * 100
+                                        )
+                                        | round(2)
+                                    }}%
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                {% if analysis.get("nlp_categories") %}
+
+                    <section class="saved-component-section">
+
+                        <h3>
+                            Семантические NLP-категории
+                        </h3>
+
+                        <div class="nlp-category-list">
+
+                            {% for item in analysis.get("nlp_categories", []) %}
+
+                                <article class="nlp-category-item">
+
+                                    <div>
+
+                                        <strong>
+                                            {{
+                                                item.get(
+                                                    "label",
+                                                    "Категория"
+                                                )
+                                            }}
+                                        </strong>
+
+                                        <span>
+                                            {{
+                                                item.get(
+                                                    "score_percent",
+                                                    0
+                                                )
+                                            }}%
+                                        </span>
+
+                                    </div>
+
+
+                                    {% if item.get("detected") %}
+
+                                        <small>
+                                            Выраженный смысловой признак
+                                        </small>
+
+                                    {% endif %}
+
+                                </article>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </section>
+
+                {% endif %}
+
+
+                {% if analysis.get("header_evidence") %}
+
+                    <section class="saved-component-section">
+
+                        <h3>
+                            Признаки заголовков
+                        </h3>
+
+                        <div class="evidence-list">
+
+                            {% for item in analysis.get("header_evidence", []) %}
+
+                                <article
+                                    class="
+                                        evidence-item
+                                        evidence-{{ item.get('severity', 'low') }}
+                                    "
+                                >
+
+                                    <div class="evidence-heading">
+
+                                        <strong>
+                                            {{
+                                                item.get(
+                                                    "title",
+                                                    item.get(
+                                                        "code",
+                                                        "Признак"
+                                                    )
+                                                )
+                                            }}
+                                        </strong>
+
+                                        {% if item.get("score") is not none %}
+
+                                            <span>
+                                                +{{ item.get("score") }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+
+                                    {% if item.get("code") %}
+
+                                        <code>
+                                            {{ item.get("code") }}
+                                        </code>
+
+                                    {% endif %}
+
+                                </article>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </section>
+
+                {% endif %}
+
+
+                {% if analysis.get("text_evidence") %}
+
+                    <section class="saved-component-section">
+
+                        <h3>
+                            Текстовые признаки
+                        </h3>
+
+                        <div class="evidence-list">
+
+                            {% for item in analysis.get("text_evidence", []) %}
+
+                                <article
+                                    class="
+                                        evidence-item
+                                        evidence-{{ item.get('severity', 'low') }}
+                                    "
+                                >
+
+                                    <div class="evidence-heading">
+
+                                        <strong>
+                                            {{
+                                                item.get(
+                                                    "title",
+                                                    item.get(
+                                                        "code",
+                                                        "Признак"
+                                                    )
+                                                )
+                                            }}
+                                        </strong>
+
+                                        {% if item.get("score") is not none %}
+
+                                            <span>
+                                                +{{ item.get("score") }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+
+                                    {% if item.get("code") %}
+
+                                        <code>
+                                            {{ item.get("code") }}
+                                        </code>
+
+                                    {% endif %}
+
+                                </article>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </section>
+
+                {% endif %}
+
+
+                <section class="saved-component-section">
+
+                    <div class="section-heading">
+
+                        <div>
+
+                            <h3>
+                                Найденные URL
+                            </h3>
+
+                            <p class="section-description">
+
+                                В истории сохраняется
+                                privacy-safe URL без
+                                path, query и fragment.
+
+                            </p>
+
+                        </div>
+
+                        <span class="version-badge">
+
+                            {{
+                                analysis.get(
+                                    "url_count",
+                                    0
+                                )
+                            }}
+                            URL
+
+                        </span>
+
+                    </div>
+
+
+                    {% if analysis.get("url_results") %}
+
+                        <div class="embedded-url-list">
+
+                            {% for item in analysis.get("url_results", []) %}
+
+                                <article
+                                    class="
+                                        embedded-url-item
+                                        embedded-url-{{ item.get('risk_level', 'low') }}
+                                    "
+                                >
+
+                                    <div class="evidence-heading">
+
+                                        <strong>
+                                            {{
+                                                item.get(
+                                                    "hostname",
+                                                    "URL"
+                                                )
+                                            }}
+                                        </strong>
+
+                                        <span>
+                                            {{
+                                                item.get(
+                                                    "score",
+                                                    0
+                                                )
+                                            }}/100
+                                        </span>
+
+                                    </div>
+
+
+                                    <dl class="embedded-url-details">
+
+                                        <div>
+
+                                            <dt>
+                                                URL
+                                            </dt>
+
+                                            <dd>
+                                                {{
+                                                    item.get(
+                                                        "safe_url",
+                                                        "—"
+                                                    )
+                                                }}
+                                            </dd>
+
+                                        </div>
+
+
+                                        <div>
+
+                                            <dt>
+                                                Основной домен
+                                            </dt>
+
+                                            <dd>
+                                                {{
+                                                    item.get(
+                                                        "registered_domain",
+                                                        "—"
+                                                    )
+                                                }}
+                                            </dd>
+
+                                        </div>
+
+
+                                        <div>
+
+                                            <dt>
+                                                ML URL Analyzer
+                                            </dt>
+
+                                            <dd>
+
+                                                {% if item.get("ml_probability_percent") is not none %}
+
+                                                    {{
+                                                        item.get(
+                                                            "ml_probability_percent"
+                                                        )
+                                                    }}%
+
+                                                {% else %}
+
+                                                    —
+
+                                                {% endif %}
+
+                                            </dd>
+
+                                        </div>
+
+
+                                        <div>
+
+                                            <dt>
+                                                Threat Intelligence
+                                            </dt>
+
+                                            <dd>
+
+                                                {% if item.get("threat_intelligence_matched") %}
+
+                                                    Обнаружено совпадение
+
+                                                {% else %}
+
+                                                    Совпадений нет
+
+                                                {% endif %}
+
+                                            </dd>
+
+                                        </div>
+
+                                    </dl>
+
+
+                                    {% if item.get("evidence_codes") %}
+
+                                        <div class="matched-fragments">
+
+                                            {% for code in item.get("evidence_codes", []) %}
+
+                                                <span>
+                                                    {{ code }}
+                                                </span>
+
+                                            {% endfor %}
+
+                                        </div>
+
+                                    {% endif %}
+
+                                </article>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% else %}
+
+                        <p class="empty-evidence">
+                            URL в письме не обнаружены.
+                        </p>
+
+                    {% endif %}
+
+                </section>
+
+
+                {% if analysis.get("attachment_results") %}
+
+                    <section class="saved-component-section">
+
+                        <h3>
+                            Вложения
+                        </h3>
+
+                        <div class="email-attachment-list">
+
+                            {% for item in analysis.get("attachment_results", []) %}
+
+                                <article class="email-attachment-item">
+
+                                    <dl class="embedded-url-details">
+
+                                        <div>
+
+                                            <dt>
+                                                Тип
+                                            </dt>
+
+                                            <dd>
+                                                {{
+                                                    item.get(
+                                                        "content_type",
+                                                        "—"
+                                                    )
+                                                }}
+                                            </dd>
+
+                                        </div>
+
+
+                                        <div>
+
+                                            <dt>
+                                                Расширение
+                                            </dt>
+
+                                            <dd>
+                                                {{
+                                                    item.get(
+                                                        "extension",
+                                                        "—"
+                                                    )
+                                                }}
+                                            </dd>
+
+                                        </div>
+
+
+                                        <div>
+
+                                            <dt>
+                                                Размер
+                                            </dt>
+
+                                            <dd>
+                                                {{
+                                                    item.get(
+                                                        "size_bytes",
+                                                        0
+                                                    )
+                                                }}
+                                                байт
+                                            </dd>
+
+                                        </div>
+
+
+                                        <div>
+
+                                            <dt>
+                                                SHA-256
+                                            </dt>
+
+                                            <dd>
+                                                <code>
+                                                    {{
+                                                        item.get(
+                                                            "sha256",
+                                                            "—"
+                                                        )
+                                                    }}
+                                                </code>
+                                            </dd>
+
+                                        </div>
+
+                                    </dl>
+
+
+                                    {% if item.get("pdf_analysis") %}
+
+                                        {% set pdf =
+                                            item.get(
+                                                "pdf_analysis"
+                                            )
+                                        %}
+
+                                        <h4>
+                                            PDF-анализ вложения
+                                        </h4>
+
+
+                                        <div class="email-score-grid">
+
+                                            <div>
+
+                                                <span>
+                                                    Структура
+                                                </span>
+
+                                                <strong>
+                                                    {{
+                                                        pdf.get(
+                                                            "structural_score",
+                                                            0
+                                                        )
+                                                    }}
+                                                </strong>
+
+                                            </div>
+
+
+                                            <div>
+
+                                                <span>
+                                                    Текст
+                                                </span>
+
+                                                <strong>
+                                                    {{
+                                                        pdf.get(
+                                                            "text_score",
+                                                            0
+                                                        )
+                                                    }}
+                                                </strong>
+
+                                            </div>
+
+
+                                            <div>
+
+                                                <span>
+                                                    URL
+                                                </span>
+
+                                                <strong>
+                                                    {{
+                                                        pdf.get(
+                                                            "url_score",
+                                                            0
+                                                        )
+                                                    }}
+                                                </strong>
+
+                                            </div>
+
+
+                                            <div>
+
+                                                <span>
+                                                    Итог
+                                                </span>
+
+                                                <strong>
+                                                    {{
+                                                        pdf.get(
+                                                            "score",
+                                                            0
+                                                        )
+                                                    }}
+                                                </strong>
+
+                                            </div>
+
+                                        </div>
+
+
+                                        <dl class="url-details">
+
+                                            <div>
+
+                                                <dt>
+                                                    Страниц
+                                                </dt>
+
+                                                <dd>
+                                                    {{
+                                                        pdf.get(
+                                                            "page_count",
+                                                            0
+                                                        )
+                                                    }}
+                                                </dd>
+
+                                            </div>
+
+
+                                            <div>
+
+                                                <dt>
+                                                    Анализ ограничен
+                                                </dt>
+
+                                                <dd>
+
+                                                    {% if pdf.get("analysis_limited") %}
+                                                        Да
+                                                    {% else %}
+                                                        Нет
+                                                    {% endif %}
+
+                                                </dd>
+
+                                            </div>
+
+
+                                            <div>
+
+                                                <dt>
+                                                    JavaScript
+                                                </dt>
+
+                                                <dd>
+
+                                                    {% if pdf.get("has_javascript") %}
+                                                        Обнаружен
+                                                    {% else %}
+                                                        Нет
+                                                    {% endif %}
+
+                                                </dd>
+
+                                            </div>
+
+
+                                            <div>
+
+                                                <dt>
+                                                    Launch
+                                                </dt>
+
+                                                <dd>
+
+                                                    {% if pdf.get("has_launch_action") %}
+                                                        Обнаружен
+                                                    {% else %}
+                                                        Нет
+                                                    {% endif %}
+
+                                                </dd>
+
+                                            </div>
+
+
+                                            <div>
+
+                                                <dt>
+                                                    Встроенные файлы
+                                                </dt>
+
+                                                <dd>
+                                                    {{
+                                                        pdf.get(
+                                                            "embedded_file_count",
+                                                            0
+                                                        )
+                                                    }}
+                                                </dd>
+
+                                            </div>
+
+
+                                            <div>
+
+                                                <dt>
+                                                    URL
+                                                </dt>
+
+                                                <dd>
+                                                    {{
+                                                        pdf.get(
+                                                            "url_count",
+                                                            0
+                                                        )
+                                                    }}
+                                                </dd>
+
+                                            </div>
+
+                                        </dl>
+
+
+                                        {% set deep =
+                                            pdf.get(
+                                                "deep_analysis"
+                                            )
+                                        %}
+
+
+                                        {% if deep %}
+
+                                            <section class="saved-component-section">
+
+                                                <div class="section-heading">
+
+                                                    <div>
+
+                                                        <h3>
+                                                            Глубокий анализ PDF-вложения
+                                                        </h3>
+
+                                                        <p class="section-description">
+
+                                                            {% if deep.get("level") == "strongly_recommended" %}
+
+                                                                <strong>
+                                                                    Настоятельно рекомендуется
+                                                                </strong>
+
+                                                            {% elif deep.get("level") == "recommended" %}
+
+                                                                <strong>
+                                                                    Рекомендуется
+                                                                </strong>
+
+                                                            {% else %}
+
+                                                                <strong>
+                                                                    Доступен по желанию
+                                                                </strong>
+
+                                                            {% endif %}
+
+                                                        </p>
+
+                                                    </div>
+
+
+                                                    <span class="version-badge">
+                                                        Deep
+                                                    </span>
+
+                                                </div>
+
+
+                                                <p class="file-analysis-note">
+                                                    {{
+                                                        deep.get(
+                                                            "message",
+                                                            ""
+                                                        )
+                                                    }}
+                                                </p>
+
+
+                                                {% if deep.get("reasons") %}
+
+                                                    <div class="evidence-list">
+
+                                                        {% for reason in deep.get("reasons", []) %}
+
+                                                            <article class="evidence-item">
+
+                                                                <p>
+                                                                    {{ reason }}
+                                                                </p>
+
+                                                            </article>
+
+                                                        {% endfor %}
+
+                                                    </div>
+
+                                                {% endif %}
+
+
+                                                <p class="file-analysis-note">
+
+                                                    Полноценный ручной Deep Analysis
+                                                    доступен ниже в блоке
+                                                    «Глубокий анализ вложенных документов».
+
+
+
+                                                </p>
+
+                                            </section>
+
+                                        {% endif %}
+
+                                    {% endif %}
+
+                                </article>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </section>
+
+                {% endif %}
+
+                {% include "partials/email_manual_document_deep.html" %}
+                
+                
+                {% if analysis.get("attachment_evidence") %}
+
+                    <section class="saved-component-section">
+
+                        <h3>
+                            Признаки вложений
+                        </h3>
+
+                        <div class="evidence-list">
+
+                            {% for item in analysis.get("attachment_evidence", []) %}
+
+                                <article
+                                    class="
+                                        evidence-item
+                                        evidence-{{ item.get('severity', 'low') }}
+                                    "
+                                >
+
+                                    <div class="evidence-heading">
+
+                                        <strong>
+                                            {{
+                                                item.get(
+                                                    "title",
+                                                    item.get(
+                                                        "code",
+                                                        "Признак"
+                                                    )
+                                                )
+                                            }}
+                                        </strong>
+
+                                        {% if item.get("score") is not none %}
+
+                                            <span>
+                                                +{{ item.get("score") }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+
+                                    {% if item.get("code") %}
+
+                                        <code>
+                                            {{ item.get("code") }}
+                                        </code>
+
+                                    {% endif %}
+
+                                </article>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </section>
+
+                {% endif %}
+
+
+                <dl class="url-details">
+
+                    <div>
+
+                        <dt>
+                            SHA-256 EML
+                        </dt>
+
+                        <dd>
+                            <code>
+                                {{
+                                    analysis.get(
+                                        "eml_sha256",
+                                        "—"
+                                    )
+                                }}
+                            </code>
+                        </dd>
+
+                    </div>
+
+
+                    <div>
+
+                        <dt>
+                            Версия анализатора
+                        </dt>
+
+                        <dd>
+                            {{
+                                analysis.get(
+                                    "analyzer_version",
+                                    "—"
+                                )
+                            }}
+                        </dd>
+
+                    </div>
+
+                </dl>
+
+
+            {% elif job.analysis_type == "file" %}
+
+                <div class="email-score-grid">
+
+                    <div>
+
+                        <span>
+                            Структура
+                        </span>
+
+                        <strong>
+                            {{
+                                analysis.get(
+                                    "structural_score",
+                                    0
+                                )
+                            }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Текст
+                        </span>
+
+                        <strong>
+                            {{
+                                analysis.get(
+                                    "text_score",
+                                    0
+                                )
+                            }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            URL
+                        </span>
+
+                        <strong>
+                            {{
+                                analysis.get(
+                                    "url_score",
+                                    0
+                                )
+                            }}
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Итог
+                        </span>
+
+                        <strong>
+                            {{
+                                analysis.get(
+                                    "final_score",
+                                    job.result_score
+                                )
+                            }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <section class="saved-component-section">
+
+                    <h3>
+                        Сведения о документе
+                    </h3>
+
+                    <dl class="url-details">
+
+                        <div>
+
+                            <dt>
+                                Реальный формат
+                            </dt>
+
+                            <dd>
+                                {{
+                                    analysis.get(
+                                        "detected_type",
+                                        "—"
+                                    )
+                                    | upper
+                                }}
+                            </dd>
+
+                        </div>
+
+
+                        <div>
+
+                            <dt>
+                                Расширение
+                            </dt>
+
+                            <dd>
+                                {{
+                                    analysis.get(
+                                        "extension",
+                                        "—"
+                                    )
+                                    or "—"
+                                }}
+                            </dd>
+
+                        </div>
+
+
+                        <div>
+
+                            <dt>
+                                Расширение соответствует содержимому
+                            </dt>
+
+                            <dd>
+
+                                {% if analysis.get("extension_matches_content") %}
+                                    Да
+                                {% else %}
+                                    Нет
+                                {% endif %}
+
+                            </dd>
+
+                        </div>
+
+
+                        <div>
+
+                            <dt>
+                                Размер
+                            </dt>
+
+                            <dd>
+                                {{
+                                    analysis.get(
+                                        "size_bytes",
+                                        0
+                                    )
+                                }}
+                                байт
+                            </dd>
+
+                        </div>
+
+
+                        <div>
+
+                            <dt>
+                                SHA-256
+                            </dt>
+
+                            <dd>
+                                <code>
+                                    {{
+                                        analysis.get(
+                                            "file_sha256",
+                                            "—"
+                                        )
+                                    }}
+                                </code>
+                            </dd>
+
+                        </div>
+
+
+                        <div>
+
+                            <dt>
+                                Страниц
+                            </dt>
+
+                            <dd>
+                                {{
+                                    analysis.get(
+                                        "page_count",
+                                        0
+                                    )
+                                }}
+                            </dd>
+
+                        </div>
+
+
+                        <div>
+
+                            <dt>
+                                Извлечено текста
+                            </dt>
+
+                            <dd>
+                                {{
+                                    analysis.get(
+                                        "extracted_text_length",
+                                        0
+                                    )
+                                }}
+                                символов
+                            </dd>
+
+                        </div>
+
+
+                        <div>
+
+                            <dt>
+                                Извлекаемый текст
+                            </dt>
+
+                            <dd>
+
+                                {% if analysis.get("has_extractable_text") %}
+                                    Есть
+                                {% else %}
+                                    Не обнаружен
+                                {% endif %}
+
+                            </dd>
+
+                        </div>
+
+
+                        <div>
+
+                            <dt>
+                                Анализ ограничен
+                            </dt>
+
+                            <dd>
+
+                                {% if analysis.get("analysis_limited") %}
+                                    Да
+                                {% else %}
+                                    Нет
+                                {% endif %}
+
+                            </dd>
+
+                        </div>
+
+                    </dl>
+
+                </section>
+
+
+                <section class="saved-component-section">
+
+                    <h3>
+                        Структура PDF
+                    </h3>
+
+                    <div class="email-auth-grid">
+
+                        <div>
+
+                            <span>
+                                JavaScript
+                            </span>
+
+                            <strong>
+
+                                {% if analysis.get("has_javascript") %}
+                                    Обнаружен
+                                {% else %}
+                                    Нет
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                OpenAction
+                            </span>
+
+                            <strong>
+
+                                {% if analysis.get("has_open_action") %}
+                                    Обнаружен
+                                {% else %}
+                                    Нет
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Additional Actions
+                            </span>
+
+                            <strong>
+
+                                {% if analysis.get("has_additional_actions") %}
+                                    Обнаружены
+                                {% else %}
+                                    Нет
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Launch
+                            </span>
+
+                            <strong>
+
+                                {% if analysis.get("has_launch_action") %}
+                                    Обнаружен
+                                {% else %}
+                                    Нет
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Встроенные файлы
+                            </span>
+
+                            <strong>
+                                {{
+                                    analysis.get(
+                                        "embedded_file_count",
+                                        0
+                                    )
+                                }}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <section class="saved-component-section">
+
+                    <h3>
+                        Структурные признаки
+                    </h3>
+
+                    {% if analysis.get("structural_evidence") %}
+
+                        <div class="evidence-list">
+
+                            {% for item in analysis.get("structural_evidence", []) %}
+
+                                <article
+                                    class="
+                                        evidence-item
+                                        evidence-{{ item.get('severity', 'low') }}
+                                    "
+                                >
+
+                                    <div class="evidence-heading">
+
+                                        <strong>
+                                            {{
+                                                item.get(
+                                                    "title",
+                                                    item.get(
+                                                        "code",
+                                                        "Признак"
+                                                    )
+                                                )
+                                            }}
+                                        </strong>
+
+                                        {% if item.get("score") is not none %}
+
+                                            <span>
+                                                +{{ item.get("score") }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+
+                                    {% if item.get("code") %}
+
+                                        <code>
+                                            {{ item.get("code") }}
+                                        </code>
+
+                                    {% endif %}
+
+                                </article>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% else %}
+
+                        <p class="empty-evidence">
+
+                            Опасные структурные
+                            признаки PDF не обнаружены.
+
+                        </p>
+
+                    {% endif %}
+
+                </section>
+
+
+                <section class="saved-component-section">
+
+                    <h3>
+                        Анализ текста документа
+                    </h3>
+
+                    <div class="email-score-grid">
+
+                        <div>
+
+                            <span>
+                                Текст
+                            </span>
+
+                            <strong>
+                                {{
+                                    analysis.get(
+                                        "text_score",
+                                        0
+                                    )
+                                }}
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Эвристики текста
+                            </span>
+
+                            <strong>
+                                {{
+                                    analysis.get(
+                                        "text_heuristic_score",
+                                        0
+                                    )
+                                }}
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                NLP
+                            </span>
+
+                            <strong>
+                                {{
+                                    analysis.get(
+                                        "text_nlp_score",
+                                        0
+                                    )
+                                }}
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Статус NLP
+                            </span>
+
+                            <strong>
+                                {{
+                                    analysis.get(
+                                        "text_nlp_status",
+                                        "—"
+                                    )
+                                    or "—"
+                                }}
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Оценка класса «фишинг»
+                            </span>
+
+                            <strong>
+
+                                {% if analysis.get("text_nlp_phishing_probability") is not none %}
+
+                                    {{
+                                        (
+                                            analysis.get(
+                                                "text_nlp_phishing_probability"
+                                            )
+                                            * 100
+                                        )
+                                        | round(2)
+                                    }}%
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                {% if analysis.get("nlp_categories") %}
+
+                    <section class="saved-component-section">
+
+                        <h3>
+                            Семантические NLP-категории
+                        </h3>
+
+                        <div class="nlp-category-list">
+
+                            {% for item in analysis.get("nlp_categories", []) %}
+
+                                <article class="nlp-category-item">
+
+                                    <div>
+
+                                        <strong>
+                                            {{
+                                                item.get(
+                                                    "label",
+                                                    "Категория"
+                                                )
+                                            }}
+                                        </strong>
+
+                                        <span>
+                                            {{
+                                                item.get(
+                                                    "score_percent",
+                                                    0
+                                                )
+                                            }}%
+                                        </span>
+
+                                    </div>
+
+
+                                    {% if item.get("detected") %}
+
+                                        <small>
+                                            Выраженный смысловой признак
+                                        </small>
+
+                                    {% endif %}
+
+                                </article>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </section>
+
+                {% endif %}
+
+
+                {% if analysis.get("text_evidence") %}
+
+                    <section class="saved-component-section">
+
+                        <h3>
+                            Текстовые признаки
+                        </h3>
+
+                        <div class="evidence-list">
+
+                            {% for item in analysis.get("text_evidence", []) %}
+
+                                <article
+                                    class="
+                                        evidence-item
+                                        evidence-{{ item.get('severity', 'low') }}
+                                    "
+                                >
+
+                                    <div class="evidence-heading">
+
+                                        <strong>
+                                            {{
+                                                item.get(
+                                                    "title",
+                                                    item.get(
+                                                        "code",
+                                                        "Признак"
+                                                    )
+                                                )
+                                            }}
+                                        </strong>
+
+                                        {% if item.get("score") is not none %}
+
+                                            <span>
+                                                +{{ item.get("score") }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+
+                                    {% if item.get("code") %}
+
+                                        <code>
+                                            {{ item.get("code") }}
+                                        </code>
+
+                                    {% endif %}
+
+                                </article>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </section>
+
+                {% endif %}
+
+
+                <section class="saved-component-section">
+
+                    <div class="section-heading">
+
+                        <div>
+
+                            <h3>
+                                URL документа
+                            </h3>
+
+                            <p class="section-description">
+
+                                В истории отображаются
+                                privacy-safe URL без
+                                секретных path/query.
+
+                            </p>
+
+                        </div>
+
+                        <span class="version-badge">
+
+                            {{
+                                analysis.get(
+                                    "url_count",
+                                    0
+                                )
+                            }}
+                            URL
+
+                        </span>
+
+                    </div>
+
+
+                    {% if analysis.get("url_results") %}
+
+                        <div class="embedded-url-list">
+
+                            {% for item in analysis.get("url_results", []) %}
+
+                                <article
+                                    class="
+                                        embedded-url-item
+                                        embedded-url-{{ item.get('risk_level', 'low') }}
+                                    "
+                                >
+
+                                    <div class="evidence-heading">
+
+                                        <strong>
+                                            {{
+                                                item.get(
+                                                    "hostname",
+                                                    "URL"
+                                                )
+                                            }}
+                                        </strong>
+
+                                        <span>
+                                            {{
+                                                item.get(
+                                                    "score",
+                                                    0
+                                                )
+                                            }}/100
+                                        </span>
+
+                                    </div>
+
+
+                                    {% if item.get("safe_url") %}
+
+                                        <code>
+                                            {{ item.get("safe_url") }}
+                                        </code>
+
+                                    {% endif %}
+
+                                </article>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% else %}
+
+                        <p class="empty-evidence">
+                            URL в документе не обнаружены.
+                        </p>
+
+                    {% endif %}
+
+                </section>
+
+
+                
+
+
+                <dl class="url-details">
+
+                    <div>
+
+                        <dt>
+                            Версия анализатора
+                        </dt>
+
+                        <dd>
+                            {{
+                                analysis.get(
+                                    "analyzer_version",
+                                    "—"
+                                )
+                            }}
+                        </dd>
+
+                    </div>
+
+                </dl>
+
+            {% endif %}
+
+
+            <div class="detail-actions">
+
+                <a
+                    href="/my-checks"
+                    class="secondary-button"
+                >
+                    ← Мои проверки
+                </a>
+
+            </div>
+
+        </section>
+
+
+    {% elif job.status == "completed" %}
+
+        <section class="error-card">
+
+            <h2>
+                Сохранённый результат не найден
+            </h2>
+
+            <p>
+
+                Задание завершено,
+                однако связанная запись
+                результата отсутствует.
+
+            </p>
+
+        </section>
+
+    {% endif %}
+
+    {# DEEP_PDF_UI_V1 #}
+    {% if analysis and job.analysis_type == "file" and job.mode == "fast" %}
+        {% set deep_source_job = job %}
+        {% set deep_recommendation = analysis.get("deep_analysis") %}
+        {% set show_deep_results = true %}
+        {% include "partials/deep_pdf_panel.html" %}
+    {% endif %}
+
+</main>
+
+
+{% if job.status in ["queued", "running"] %}
+
+<script>
+(function () {
+
+    const jobId =
+        {{ job.id | tojson }};
+
+    const progressBar =
+        document.getElementById(
+            "job-progress-bar"
+        );
+
+    const progressLabel =
+        document.getElementById(
+            "job-progress-label"
+        );
+
+    const stage =
+        document.getElementById(
+            "job-stage"
+        );
+
+
+    async function refreshStatus() {
+
+        try {
+
+            const response =
+                await fetch(
+                    `/api/v1/my-checks/${jobId}`,
+                    {
+                        credentials:
+                            "same-origin"
+                    }
+                );
+
+            if (!response.ok) {
+
+                window.setTimeout(
+                    refreshStatus,
+                    3000
+                );
+
+                return;
+            }
+
+            const data =
+                await response.json();
+
+            if (progressBar) {
+
+                progressBar.style.width =
+                    `${data.progress}%`;
+            }
+
+            if (progressLabel) {
+
+                progressLabel.textContent =
+                    `${data.progress}%`;
+            }
+
+            if (stage) {
+
+                stage.textContent =
+                    data.current_stage;
+            }
+
+            if (
+                data.status === "completed"
+                ||
+                data.status === "failed"
+            ) {
+
+                window.location.reload();
+
+                return;
+            }
+
+            window.setTimeout(
+                refreshStatus,
+                1500
+            );
+
+        }
+
+        catch (error) {
+
+            window.setTimeout(
+                refreshStatus,
+                3000
+            );
+        }
+    }
+
+
+    window.setTimeout(
+        refreshStatus,
+        1000
+    );
+
+})();
+</script>
+
+{% endif %}
+
+
+<script src="{{ url_for('static', path='/deep_pdf_ui.js') }}?v=2" defer></script>
+</body>
+
+</html>

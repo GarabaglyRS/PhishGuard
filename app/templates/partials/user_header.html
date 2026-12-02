@@ -1,0 +1,894 @@
+{% set current_path = request.url.path %}
+
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', path='/ui_v2.css') }}?v=3"
+>
+
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', path='/manual_ui.css') }}?v=1"
+>
+
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', path='/wide_ui.css') }}?v=1"
+>
+
+
+<header class="app-topbar">
+
+    <div class="app-topbar__inner">
+
+        <a
+            href="/"
+            class="app-brand"
+            aria-label="PhishGuard — система анализа фишинговых угроз"
+        >
+
+            <span
+                class="app-brand__mark"
+                aria-hidden="true"
+            >
+
+                <svg
+                    viewBox="0 0 64 64"
+                    class="app-brand__logo"
+                >
+                    <path
+                        d="
+                            M32 6
+                            L52 14
+                            V29
+                            C52 42
+                            44 52
+                            32 58
+                            C20 52
+                            12 42
+                            12 29
+                            V14
+                            Z
+                        "
+                        fill="currentColor"
+                    />
+
+                    <path
+                        d="
+                            M24 31
+                            L29 36
+                            L41 23
+                        "
+                        fill="none"
+                        stroke="white"
+                        stroke-width="5"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                    />
+                </svg>
+
+            </span>
+
+
+            <span class="app-brand__content">
+
+                <span class="app-brand__eyebrow">
+                    PHISHING ANALYSIS SYSTEM
+                </span>
+
+                <strong class="app-brand__title">
+                    PhishGuard
+                </strong>
+
+                <span class="app-brand__subtitle">
+                    Фишинг-анализ корпоративных угроз
+                </span>
+
+            </span>
+
+        </a>
+
+
+        <nav
+            class="app-main-nav"
+            aria-label="Основная навигация"
+        >
+
+            <a
+                href="/"
+                class="
+                    app-main-nav__link
+                    {% if current_path == '/' %}
+                        app-main-nav__link--active
+                    {% endif %}
+                "
+            >
+                <span class="app-main-nav__icon">
+                    ↗
+                </span>
+
+                <span>
+                    URL
+                </span>
+            </a>
+
+
+            <a
+                href="/text-analysis"
+                class="
+                    app-main-nav__link
+                    {% if current_path == '/text-analysis' %}
+                        app-main-nav__link--active
+                    {% endif %}
+                "
+            >
+                <span class="app-main-nav__icon">
+                    T
+                </span>
+
+                <span>
+                    Текст
+                </span>
+            </a>
+
+
+            <a
+                href="/email-analysis"
+                class="
+                    app-main-nav__link
+                    {% if current_path == '/email-analysis' %}
+                        app-main-nav__link--active
+                    {% endif %}
+                "
+            >
+                <span class="app-main-nav__icon">
+                    @
+                </span>
+
+                <span>
+                    Письмо
+                </span>
+            </a>
+
+
+            <a
+                href="/file-analysis"
+                class="
+                    app-main-nav__link
+                    {% if current_path == '/file-analysis' %}
+                        app-main-nav__link--active
+                    {% endif %}
+                "
+            >
+                <span class="app-main-nav__icon">
+                    ▱
+                </span>
+
+                <span>
+                    Файл
+                </span>
+            </a>
+
+
+            <a
+                href="/my-checks"
+                class="
+                    app-main-nav__link
+                    app-main-nav__link--checks
+                    {% if current_path.startswith('/my-checks') %}
+                        app-main-nav__link--active
+                    {% endif %}
+                "
+            >
+                <span class="app-main-nav__icon">
+                    ✓
+                </span>
+
+                <span>
+                    Мои проверки
+                </span>
+            </a>
+
+        </nav>
+
+    </div>
+
+</header>
+
+
+<script
+    src="{{ url_for('static', path='/latest_check.js') }}?v=1"
+    defer
+></script>
+
+
+{% if current_path == '/' %}
+
+<section class="pg-manual-hero pg-manual-hero--url">
+
+    <div class="pg-manual-hero__content">
+
+        <span class="pg-manual-hero__eyebrow">
+            РУЧНАЯ ПРОВЕРКА · URL
+        </span>
+
+        <h1>
+            Проверьте ссылку
+            <span>до перехода по ней</span>
+        </h1>
+
+        <p class="pg-manual-hero__description">
+            Комплексный анализ URL с использованием
+            эвристик, машинного обучения,
+            Threat Intelligence и Google Safe Browsing.
+        </p>
+
+
+        <div class="pg-capabilities">
+
+            <span>
+                <b>01</b>
+                Эвристики
+            </span>
+
+            <span>
+                <b>02</b>
+                ML-модель
+            </span>
+
+            <span>
+                <b>03</b>
+                Threat Intelligence
+            </span>
+
+            <span>
+                <b>04</b>
+                Safe Browsing
+            </span>
+
+        </div>
+
+
+        <div class="pg-risk-legend">
+
+            <span class="pg-risk-legend__label">
+                Уровень риска
+            </span>
+
+            <span class="pg-risk-chip pg-risk-chip--low">
+                LOW · 0–24
+            </span>
+
+            <span class="pg-risk-chip pg-risk-chip--medium">
+                MEDIUM · 25–59
+            </span>
+
+            <span class="pg-risk-chip pg-risk-chip--high">
+                HIGH · 60–100
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <aside class="pg-manual-hero__visual">
+
+        <div class="pg-hero-icon pg-hero-icon--url">
+
+            <svg viewBox="0 0 80 80">
+
+                <circle
+                    cx="31"
+                    cy="31"
+                    r="18"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="6"
+                />
+
+                <path
+                    d="M44 44 L64 64"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="6"
+                    stroke-linecap="round"
+                />
+
+                <path
+                    d="M22 31 H40"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="4"
+                    stroke-linecap="round"
+                />
+
+            </svg>
+
+        </div>
+
+
+        <p class="pg-pipeline__eyebrow">
+            ANALYSIS PIPELINE
+        </p>
+
+
+        <div class="pg-pipeline">
+
+            <div>
+                <span>1</span>
+
+                <p>
+                    <strong>
+                        Нормализация
+                    </strong>
+
+                    <small>
+                        Разбор адреса и домена
+                    </small>
+                </p>
+            </div>
+
+
+            <div>
+                <span>2</span>
+
+                <p>
+                    <strong>
+                        Анализ угроз
+                    </strong>
+
+                    <small>
+                        ML, TI и внешняя репутация
+                    </small>
+                </p>
+            </div>
+
+
+            <div>
+                <span>3</span>
+
+                <p>
+                    <strong>
+                        Risk Score
+                    </strong>
+
+                    <small>
+                        Итоговая оценка 0–100
+                    </small>
+                </p>
+            </div>
+
+        </div>
+
+
+        <p class="pg-privacy-note">
+            Полный URL не сохраняется в истории.
+        </p>
+
+    </aside>
+
+</section>
+
+
+{% elif current_path == '/text-analysis' %}
+
+<section class="pg-manual-hero pg-manual-hero--text">
+
+    <div class="pg-manual-hero__content">
+
+        <span class="pg-manual-hero__eyebrow">
+            РУЧНАЯ ПРОВЕРКА · ТЕКСТ
+        </span>
+
+        <h1>
+            Найдите признаки
+            <span>социальной инженерии</span>
+        </h1>
+
+        <p class="pg-manual-hero__description">
+            Анализ текста выявляет манипулятивные
+            признаки, проверяет семантику сообщения
+            и отдельно исследует найденные ссылки.
+        </p>
+
+
+        <div class="pg-capabilities">
+
+            <span>
+                <b>01</b>
+                Эвристики
+            </span>
+
+            <span>
+                <b>02</b>
+                mDeBERTa
+            </span>
+
+            <span>
+                <b>03</b>
+                URL Analysis
+            </span>
+
+            <span>
+                <b>04</b>
+                Risk Engine
+            </span>
+
+        </div>
+
+
+        <div class="pg-risk-legend">
+
+            <span class="pg-risk-legend__label">
+                Уровень риска
+            </span>
+
+            <span class="pg-risk-chip pg-risk-chip--low">
+                LOW · 0–24
+            </span>
+
+            <span class="pg-risk-chip pg-risk-chip--medium">
+                MEDIUM · 25–59
+            </span>
+
+            <span class="pg-risk-chip pg-risk-chip--high">
+                HIGH · 60–100
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <aside class="pg-manual-hero__visual">
+
+        <div class="pg-hero-icon pg-hero-icon--text">
+
+            <svg viewBox="0 0 80 80">
+
+                <rect
+                    x="15"
+                    y="13"
+                    width="50"
+                    height="54"
+                    rx="10"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="5"
+                />
+
+                <path
+                    d="M26 29 H54"
+                    stroke="currentColor"
+                    stroke-width="5"
+                    stroke-linecap="round"
+                />
+
+                <path
+                    d="M26 41 H50"
+                    stroke="currentColor"
+                    stroke-width="5"
+                    stroke-linecap="round"
+                />
+
+                <path
+                    d="M26 53 H43"
+                    stroke="currentColor"
+                    stroke-width="5"
+                    stroke-linecap="round"
+                />
+
+            </svg>
+
+        </div>
+
+
+        <p class="pg-pipeline__eyebrow">
+            ANALYSIS PIPELINE
+        </p>
+
+
+        <div class="pg-pipeline">
+
+            <div>
+                <span>1</span>
+
+                <p>
+                    <strong>
+                        Признаки
+                    </strong>
+
+                    <small>
+                        Срочность, угрозы, давление
+                    </small>
+                </p>
+            </div>
+
+
+            <div>
+                <span>2</span>
+
+                <p>
+                    <strong>
+                        NLP
+                    </strong>
+
+                    <small>
+                        Семантический анализ текста
+                    </small>
+                </p>
+            </div>
+
+
+            <div>
+                <span>3</span>
+
+                <p>
+                    <strong>
+                        URL + Risk
+                    </strong>
+
+                    <small>
+                        Проверка ссылок и итоговая оценка
+                    </small>
+                </p>
+            </div>
+
+        </div>
+
+
+        <p class="pg-privacy-note">
+            Исходный текст сообщения не сохраняется.
+        </p>
+
+    </aside>
+
+</section>
+
+
+{% elif current_path == '/email-analysis' %}
+
+<section class="pg-manual-hero pg-manual-hero--email">
+
+    <div class="pg-manual-hero__content">
+
+        <span class="pg-manual-hero__eyebrow">
+            РУЧНАЯ ПРОВЕРКА · EML
+        </span>
+
+        <h1>
+            Проверьте письмо
+            <span>и его вложения</span>
+        </h1>
+
+        <p class="pg-manual-hero__description">
+            Анализ заголовков, аутентификации,
+            текста, URL и вложенных документов
+            в одном EML-файле.
+        </p>
+
+
+        <div class="pg-capabilities">
+
+            <span>
+                <b>01</b>
+                Headers
+            </span>
+
+            <span>
+                <b>02</b>
+                Text / NLP
+            </span>
+
+            <span>
+                <b>03</b>
+                URL
+            </span>
+
+            <span>
+                <b>04</b>
+                Attachments
+            </span>
+
+        </div>
+
+
+        <div class="pg-risk-legend">
+
+            <span class="pg-risk-legend__label">
+                Поддерживаются вложения
+            </span>
+
+            <span class="pg-format-chip">
+                PDF
+            </span>
+
+            <span class="pg-format-chip">
+                DOCX
+            </span>
+
+            <span class="pg-format-chip">
+                XLSX
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <aside class="pg-manual-hero__visual">
+
+        <div class="pg-hero-icon pg-hero-icon--email">
+
+            <svg viewBox="0 0 80 80">
+
+                <rect
+                    x="10"
+                    y="18"
+                    width="60"
+                    height="45"
+                    rx="9"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="5"
+                />
+
+                <path
+                    d="M15 24 L40 43 L65 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                />
+
+            </svg>
+
+        </div>
+
+
+        <p class="pg-pipeline__eyebrow">
+            EMAIL ANALYSIS
+        </p>
+
+
+        <div class="pg-pipeline">
+
+            <div>
+                <span>1</span>
+
+                <p>
+                    <strong>
+                        Письмо
+                    </strong>
+
+                    <small>
+                        Headers, SPF, DKIM, DMARC
+                    </small>
+                </p>
+            </div>
+
+
+            <div>
+                <span>2</span>
+
+                <p>
+                    <strong>
+                        Содержимое
+                    </strong>
+
+                    <small>
+                        Текст и найденные URL
+                    </small>
+                </p>
+            </div>
+
+
+            <div>
+                <span>3</span>
+
+                <p>
+                    <strong>
+                        Документы
+                    </strong>
+
+                    <small>
+                        Fast и ручной Deep Analysis
+                    </small>
+                </p>
+            </div>
+
+        </div>
+
+
+        <p class="pg-privacy-note">
+            Исходный EML и тело письма
+            не сохраняются в истории.
+        </p>
+
+    </aside>
+
+</section>
+
+
+{% elif current_path == '/file-analysis' %}
+
+<section class="pg-manual-hero pg-manual-hero--file">
+
+    <div class="pg-manual-hero__content">
+
+        <span class="pg-manual-hero__eyebrow">
+            РУЧНАЯ ПРОВЕРКА · ДОКУМЕНТ
+        </span>
+
+        <h1>
+            Исследуйте файл
+            <span>без его выполнения</span>
+        </h1>
+
+        <p class="pg-manual-hero__description">
+            Статический анализ структуры,
+            текста и URL с быстрым NLP
+            и возможностью запустить Deep Analysis.
+        </p>
+
+
+        <div class="pg-capabilities">
+
+            <span>
+                <b>01</b>
+                Structure
+            </span>
+
+            <span>
+                <b>02</b>
+                MiniLM Fast
+            </span>
+
+            <span>
+                <b>03</b>
+                URL Analysis
+            </span>
+
+            <span>
+                <b>04</b>
+                Deep
+            </span>
+
+        </div>
+
+
+        <div class="pg-risk-legend">
+
+            <span class="pg-risk-legend__label">
+                Форматы
+            </span>
+
+            <span class="pg-format-chip">
+                PDF
+            </span>
+
+            <span class="pg-format-chip">
+                DOCX
+            </span>
+
+            <span class="pg-format-chip">
+                XLSX
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <aside class="pg-manual-hero__visual">
+
+        <div class="pg-hero-icon pg-hero-icon--file">
+
+            <svg viewBox="0 0 80 80">
+
+                <path
+                    d="
+                        M20 9
+                        H48
+                        L62 23
+                        V68
+                        H20
+                        Z
+                    "
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="5"
+                    stroke-linejoin="round"
+                />
+
+                <path
+                    d="M47 10 V25 H61"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="5"
+                    stroke-linejoin="round"
+                />
+
+                <path
+                    d="M30 40 H52"
+                    stroke="currentColor"
+                    stroke-width="5"
+                    stroke-linecap="round"
+                />
+
+                <path
+                    d="M30 52 H47"
+                    stroke="currentColor"
+                    stroke-width="5"
+                    stroke-linecap="round"
+                />
+
+            </svg>
+
+        </div>
+
+
+        <p class="pg-pipeline__eyebrow">
+            DOCUMENT ANALYSIS
+        </p>
+
+
+        <div class="pg-pipeline">
+
+            <div>
+                <span>1</span>
+
+                <p>
+                    <strong>
+                        Inspection
+                    </strong>
+
+                    <small>
+                        Тип и статическая структура
+                    </small>
+                </p>
+            </div>
+
+
+            <div>
+                <span>2</span>
+
+                <p>
+                    <strong>
+                        Fast
+                    </strong>
+
+                    <small>
+                        Structure, Text, URL
+                    </small>
+                </p>
+            </div>
+
+
+            <div>
+                <span>3</span>
+
+                <p>
+                    <strong>
+                        Deep
+                    </strong>
+
+                    <small>
+                        Дополнительный NLP-анализ
+                    </small>
+                </p>
+            </div>
+
+        </div>
+
+
+        <p class="pg-privacy-note">
+            Исходный документ не сохраняется в БД.
+        </p>
+
+    </aside>
+
+</section>
+
+{% endif %}

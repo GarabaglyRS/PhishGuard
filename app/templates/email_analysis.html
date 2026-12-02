@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {{ page_title }}
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/styles.css') }}?v=21"
+    >
+
+</head>
+
+
+<body>
+
+<main class="page-container">
+
+    {% include "partials/user_header.html" %}
+
+
+    <header class="page-header">
+
+        <p class="project-label">
+            Анализ электронной почты
+        </p>
+
+        <h1>
+            Проверка EML-письма
+        </h1>
+
+        <p class="page-description">
+
+            Фишинг-анализ заголовков,
+            текста, URL и поддерживаемых
+            вложений электронного письма.
+
+        </p>
+
+    </header>
+
+
+    <section class="analysis-card">
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    Загрузка письма
+                </h2>
+
+                <p class="section-description">
+
+                    Выберите сохранённое письмо
+                    в формате .eml.
+
+                </p>
+
+            </div>
+
+
+            <span class="version-badge">
+                Email Analyzer 2.0
+            </span>
+
+        </div>
+
+
+        <form
+            method="post"
+            action="/analyze-email"
+            enctype="multipart/form-data"
+            class="email-upload-form"
+        >
+
+            <label
+                for="file"
+                class="email-upload-box"
+            >
+
+                <span class="email-upload-title">
+                    Выберите EML-файл
+                </span>
+
+                <span class="email-upload-description">
+
+                    Максимальный размер — 15 МБ.
+
+                    Выполняется анализ письма,
+                    URL и поддерживаемых
+                    PDF / DOCX / XLSX-вложений.
+
+                </span>
+
+                <input
+                    id="file"
+                    name="file"
+                    type="file"
+                    accept=".eml,message/rfc822"
+                    required
+                >
+
+            </label>
+
+
+            <button
+                type="submit"
+                class="email-analyze-button"
+            >
+                Проверить письмо
+            </button>
+
+        </form>
+
+
+        {% if filename %}
+
+            <p class="selected-email-file">
+
+                <strong>
+                    Файл:
+                </strong>
+
+                {{ filename }}
+
+            </p>
+
+        {% endif %}
+
+
+        {% if error %}
+
+            <section class="error-card">
+
+                <h3>
+                    Не удалось проверить письмо
+                </h3>
+
+                <p>
+                    {{ error }}
+                </p>
+
+            </section>
+
+        {% endif %}
+
+    </section>
+
+
+    {% if active_job %}
+
+        {% set display_risk =
+            active_job.result_risk_level
+        %}
+
+        {% if
+            not display_risk
+            and
+            active_job.result_score
+            is not none
+        %}
+
+            {% if active_job.result_score >= 60 %}
+
+                {% set display_risk = "high" %}
+
+            {% elif active_job.result_score >= 25 %}
+
+                {% set display_risk = "medium" %}
+
+            {% else %}
+
+                {% set display_risk = "low" %}
+
+            {% endif %}
+
+        {% endif %}
+
+
+        <section
+            class="pg-inline-job-card"
+            data-manual-job
+            data-job-id="{{ active_job.id }}"
+            data-job-status="{{ active_job.status }}"
+        >
+
+            <div class="pg-inline-job-card__header">
+
+                <div>
+
+                    <p class="result-label">
+                        Результат проверки
+                    </p>
+
+                    <h2>
+
+                        {% if active_job.status == "queued" %}
+
+                            Письмо поставлено в очередь
+
+                        {% elif active_job.status == "running" %}
+
+                            Анализ письма выполняется
+
+                        {% elif active_job.status == "completed" %}
+
+                            Анализ письма завершён
+
+                        {% elif active_job.status == "failed" %}
+
+                            Проверка завершилась ошибкой
+
+                        {% else %}
+
+                            Состояние проверки
+
+                        {% endif %}
+
+                    </h2>
+
+                    <p
+                        class="pg-inline-job-card__stage"
+                        data-manual-job-stage
+                    >
+
+                        {% if active_job.status in ["queued", "running"] %}
+
+                            {{
+                                active_job.current_stage
+                                or
+                                "Подготавливается анализ письма"
+                            }}
+
+                        {% elif active_job.status == "completed" %}
+
+                            Письмо и поддерживаемые вложения
+                            обработаны.
+
+                            Подробный отчёт можно открыть
+                            по кнопке ниже.
+
+                        {% else %}
+
+                            {{
+                                active_job.error_message
+                                or
+                                "Не удалось завершить анализ."
+                            }}
+
+                        {% endif %}
+
+                    </p>
+
+                </div>
+
+
+                {% if active_job.result_score is not none %}
+
+                    <span
+                        class="
+                            history-risk
+                            history-risk-{{ display_risk }}
+                        "
+                    >
+
+                        {{ active_job.result_score }}/100
+
+                    </span>
+
+                {% else %}
+
+                    <span
+                        class="version-badge"
+                        data-manual-job-progress-label
+                    >
+                        {{ active_job.progress }}%
+                    </span>
+
+                {% endif %}
+
+            </div>
+
+
+            {% if active_job.status in ["queued", "running"] %}
+
+                <div class="risk-progress">
+
+                    <div
+                        class="risk-progress-value"
+                        data-manual-job-progress-bar
+                        style="
+                            width:
+                            {{ active_job.progress }}%;
+                        "
+                    ></div>
+
+                </div>
+
+
+                <p class="file-analysis-note">
+
+                    Можно продолжать работать
+                    с сайтом.
+
+                    Переход в раздел
+                    «Мои проверки»
+                    не выполняется автоматически.
+
+                </p>
+
+            {% endif %}
+
+
+            <div class="detail-actions">
+
+                {% if active_job.status == "completed" %}
+
+                    <a
+                        href="/my-checks/{{ active_job.id }}"
+                        class="primary-link-button"
+                    >
+                        Открыть подробный отчёт
+                    </a>
+
+                {% endif %}
+
+
+                <a
+                    href="/my-checks"
+                    class="secondary-button"
+                >
+                    Мои проверки
+                </a>
+
+            </div>
+
+        </section>
+
+
+    {% else %}
+
+        <div
+            class="latest-check-slot"
+            data-latest-check-type="email"
+        ></div>
+
+    {% endif %}
+
+</main>
+
+
+<script
+    src="{{ url_for('static', path='/manual_job_page.js') }}?v=1"
+    defer
+></script>
+
+</body>
+
+</html>

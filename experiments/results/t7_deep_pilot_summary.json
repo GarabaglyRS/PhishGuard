@@ -1,0 +1,88 @@
+{
+  "metadata": {
+    "created_at_utc": "2026-10-08T13:40:24.526956+00:00",
+    "purpose": "Pilot only: estimate Deep latency before fixing the number of repetitions for the formal T7.1B benchmark.",
+    "pilot_runs_per_scenario": 2,
+    "global_warmup_runs": 1,
+    "timer": "time.perf_counter_ns",
+    "python_version": "3.13.14",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "logical_cpu_count": 12,
+    "environment": {
+      "DEEP_DOCUMENT_NLP_ENABLED": "true",
+      "TEXT_NLP_MODEL": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"
+    },
+    "torch": {
+      "version": "2.13.0+cpu",
+      "cuda_available": false,
+      "cuda_device_name": null
+    }
+  },
+  "measurements": [
+    {
+      "scenario": "small_pdf_1_page",
+      "iteration": 1,
+      "page_count": 1,
+      "extracted_text_length": 747,
+      "candidate_fragment_count": 1,
+      "selected_fragment_count": 1,
+      "status": "available",
+      "decision": "uncertain",
+      "risk_score": 23,
+      "inspect_ms": 0.3468,
+      "parse_ms": 25.3221,
+      "deep_nlp_ms": 7223.8178,
+      "model_inference_seconds": 7.223163699964061,
+      "total_ms": 7249.4895
+    },
+    {
+      "scenario": "document19_pdf_19_pages",
+      "iteration": 1,
+      "page_count": 19,
+      "extracted_text_length": 8601,
+      "candidate_fragment_count": 14,
+      "selected_fragment_count": 4,
+      "status": "available",
+      "decision": "uncertain",
+      "risk_score": 37,
+      "inspect_ms": 0.6166,
+      "parse_ms": 246.8868,
+      "deep_nlp_ms": 75560.0776,
+      "model_inference_seconds": 75.55382460000692,
+      "total_ms": 75807.5825
+    },
+    {
+      "scenario": "small_pdf_1_page",
+      "iteration": 2,
+      "page_count": 1,
+      "extracted_text_length": 747,
+      "candidate_fragment_count": 1,
+      "selected_fragment_count": 1,
+      "status": "available",
+      "decision": "uncertain",
+      "risk_score": 23,
+      "inspect_ms": 0.3017,
+      "parse_ms": 29.6291,
+      "deep_nlp_ms": 7564.769,
+      "model_inference_seconds": 7.5644198000081815,
+      "total_ms": 7594.7017
+    },
+    {
+      "scenario": "document19_pdf_19_pages",
+      "iteration": 2,
+      "page_count": 19,
+      "extracted_text_length": 8601,
+      "candidate_fragment_count": 14,
+      "selected_fragment_count": 4,
+      "status": "available",
+      "decision": "uncertain",
+      "risk_score": 37,
+      "inspect_ms": 0.5503,
+      "parse_ms": 253.984,
+      "deep_nlp_ms": 78285.8862,
+      "model_inference_seconds": 78.27630979998503,
+      "total_ms": 78540.4218
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+﻿scenario,n,mean_ms,median_ms,min_ms,max_ms,p95_ms,stdev_ms,cv_percent,channel,routing_status,routing_score,fast_risk_score,fast_risk_level,decision,terminal_outcome
+messenger_filtered_normal,20,11.104,10.708,7.579,23.611,12.692,3.226,29.05,corporate_messenger,filtered,0,,,,filtered
+messenger_first_contact_analysis,20,13904.558,12663.809,10036.077,22853.795,22606.22,3290.034,23.66,corporate_messenger,analysis_required,30,47,medium,soc_review,soc_review
+messenger_high_analysis,20,14554.953,13150.074,10710.913,24275.398,23786.625,3762.199,25.85,corporate_messenger,analysis_required,45,87,high,action_required,action_required
+email_legitimate_no_attachment,20,18118.531,16283.283,15932.791,29603.337,29086.485,4534.034,25.02,email,not_applicable,,3,low,allowed,allowed

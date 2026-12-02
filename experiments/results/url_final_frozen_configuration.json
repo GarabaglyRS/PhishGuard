@@ -1,0 +1,15 @@
+{
+  "frozen_at_utc": "2026-10-07T09:09:37.109129+00:00",
+  "candidate_model_path": "D:\\phishing-analysis-system\\experiments\\models\\url\\phishing_url_model_candidate.joblib",
+  "candidate_model_sha256": "aa89a27d32e68c10e02f40e7cde647b31191a8c620899e822cb3d42df60639c7",
+  "final_test_path": "D:\\phishing-analysis-system\\experiments\\data\\prepared\\url_final_test.csv",
+  "final_test_sha256": "7237d8456d7f440500135617117c881fb4bbe897d41f05b53bf255fcd898db69",
+  "configuration": {
+    "ml_threshold": 0.4,
+    "w_heuristic": 0.1,
+    "w_ml": 0.3,
+    "w_ti": 0.6,
+    "screening_threshold": 25
+  },
+  "rule": "Configuration selected using validation only. No tuning is permitted after final-test results."
+}

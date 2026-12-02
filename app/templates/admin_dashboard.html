@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {{ page_title }}
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/styles.css') }}?v=20"
+    >
+
+</head>
+
+
+<body>
+
+<main class="page-container">
+
+    {% include "partials/admin_header.html" %}
+
+
+    <!-- ==================================================
+         HERO
+         ================================================== -->
+
+    <section class="admin-hero">
+
+        <div class="admin-hero__content">
+
+            <p class="admin-kicker">
+                Административный раздел · интерфейс сотрудника ИБ
+            </p>
+
+            <h1>
+                Все проверки
+                <span>
+                    в одном рабочем пространстве
+                </span>
+            </h1>
+
+            <p class="admin-hero__description">
+
+                Глобальный журнал ручных анализов
+                URL, текстовых сообщений,
+                электронных писем и документов.
+
+                Здесь сотрудник ИБ может просматривать
+                результаты независимо от пользовательской
+                сессии, в которой была запущена проверка.
+
+            </p>
+
+
+            <div class="admin-hero__actions">
+
+                <a
+                    href="/security/events"
+                    class="admin-primary-action"
+                >
+                    Открыть события безопасности
+                    <span>→</span>
+                </a>
+
+                <a
+                    href="/history"
+                    class="admin-secondary-action"
+                >
+                    Перейти к журналам
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <aside class="admin-context-card">
+
+            <span class="admin-context-card__icon">
+                i
+            </span>
+
+            <div>
+
+                <strong>
+                    Два источника данных
+                </strong>
+
+                <p>
+
+                    Раздел «События ИБ» показывает
+                    автоматический корпоративный контур.
+
+                    Журналы ниже содержат сохранённые
+                    результаты анализаторов URL,
+                    Text, Email и File.
+
+                </p>
+
+            </div>
+
+        </aside>
+
+    </section>
+
+
+    <!-- ==================================================
+         QUICK NAVIGATION
+         ================================================== -->
+
+    <section class="admin-section-heading">
+
+        <div>
+
+            <span class="admin-section-heading__eyebrow">
+                ГЛОБАЛЬНЫЕ ЖУРНАЛЫ
+            </span>
+
+            <h2>
+                Выберите тип проверки
+            </h2>
+
+        </div>
+
+        <p>
+
+            Во всех журналах доступны фильтры,
+            уровни риска и переход к полному
+            сохранённому отчёту.
+
+        </p>
+
+    </section>
+
+
+    <section class="admin-dashboard-grid">
+
+
+        <a
+            href="/history"
+            class="
+                admin-dashboard-card
+                admin-dashboard-card--url
+            "
+        >
+
+            <div class="admin-dashboard-card__header">
+
+                <span class="admin-dashboard-card__icon">
+                    ↗
+                </span>
+
+                <span class="admin-dashboard-card__type">
+                    URL
+                </span>
+
+            </div>
+
+
+            <strong>
+                URL-проверки
+            </strong>
+
+            <p>
+
+                Глобальная история проверки
+                ссылок и доменов.
+
+                Доступны итоговый риск,
+                ML-модель и Threat Intelligence.
+
+            </p>
+
+
+            <div class="admin-dashboard-card__footer">
+
+                <span>
+                    Открыть журнал
+                </span>
+
+                <span>
+                    →
+                </span>
+
+            </div>
+
+        </a>
+
+
+        <a
+            href="/history/text"
+            class="
+                admin-dashboard-card
+                admin-dashboard-card--text
+            "
+        >
+
+            <div class="admin-dashboard-card__header">
+
+                <span class="admin-dashboard-card__icon">
+                    T
+                </span>
+
+                <span class="admin-dashboard-card__type">
+                    TEXT
+                </span>
+
+            </div>
+
+
+            <strong>
+                Текстовые сообщения
+            </strong>
+
+            <p>
+
+                Результаты эвристического,
+                семантического NLP-анализа
+                и проверки URL внутри сообщений.
+
+            </p>
+
+
+            <div class="admin-dashboard-card__footer">
+
+                <span>
+                    Открыть журнал
+                </span>
+
+                <span>
+                    →
+                </span>
+
+            </div>
+
+        </a>
+
+
+        <a
+            href="/history/email"
+            class="
+                admin-dashboard-card
+                admin-dashboard-card--email
+            "
+        >
+
+            <div class="admin-dashboard-card__header">
+
+                <span class="admin-dashboard-card__icon">
+                    @
+                </span>
+
+                <span class="admin-dashboard-card__type">
+                    EML
+                </span>
+
+            </div>
+
+
+            <strong>
+                Электронные письма
+            </strong>
+
+            <p>
+
+                Глобальные результаты анализа
+                заголовков, текста, URL,
+                SPF/DKIM/DMARC и вложений EML.
+
+            </p>
+
+
+            <div class="admin-dashboard-card__footer">
+
+                <span>
+                    Открыть журнал
+                </span>
+
+                <span>
+                    →
+                </span>
+
+            </div>
+
+        </a>
+
+
+        <a
+            href="/history/files"
+            class="
+                admin-dashboard-card
+                admin-dashboard-card--file
+            "
+        >
+
+            <div class="admin-dashboard-card__header">
+
+                <span class="admin-dashboard-card__icon">
+                    ▱
+                </span>
+
+                <span class="admin-dashboard-card__type">
+                    FILE
+                </span>
+
+            </div>
+
+
+            <strong>
+                Документы
+            </strong>
+
+            <p>
+
+                История Fast-проверок
+                PDF, DOCX и XLSX:
+
+                структура документа,
+                текстовый риск и URL.
+
+            </p>
+
+
+            <div class="admin-dashboard-card__footer">
+
+                <span>
+                    Открыть журнал
+                </span>
+
+                <span>
+                    →
+                </span>
+
+            </div>
+
+        </a>
+
+
+    </section>
+
+
+    <!-- ==================================================
+         SECURITY EVENTS
+         ================================================== -->
+
+    <section class="admin-security-callout">
+
+        <div class="admin-security-callout__mark">
+
+            <svg
+                viewBox="0 0 64 64"
+                aria-hidden="true"
+            >
+                <path
+                    d="
+                        M32 5
+                        L51 12
+                        V29
+                        C51 42
+                        43 52
+                        32 59
+                        C21 52
+                        13 42
+                        13 29
+                        V12
+                        Z
+                    "
+                    fill="currentColor"
+                />
+            </svg>
+
+        </div>
+
+
+        <div class="admin-security-callout__content">
+
+            <span>
+                АВТОМАТИЧЕСКИЙ КОНТУР
+            </span>
+
+            <h2>
+                События безопасности
+            </h2>
+
+            <p>
+
+                Email и Messenger-события,
+                прошедшие Routing, Fast,
+                при необходимости Deep
+                и итоговую Decision Policy.
+
+            </p>
+
+        </div>
+
+
+        <a
+            href="/security/events"
+            class="admin-security-callout__action"
+        >
+            Перейти к событиям ИБ
+            <span>→</span>
+        </a>
+
+    </section>
+
+
+    <!-- ==================================================
+         INFORMATION
+         ================================================== -->
+
+    <section class="admin-info-panel">
+
+        <div class="admin-info-panel__heading">
+
+            <span>
+                КАК УСТРОЕН ДОСТУП К РЕЗУЛЬТАТАМ
+            </span>
+
+            <h2>
+                Разделение интерфейсов
+            </h2>
+
+        </div>
+
+
+        <div class="admin-info-grid">
+
+            <article>
+
+                <span class="admin-info-grid__number">
+                    01
+                </span>
+
+                <strong>
+                    Пользовательская часть
+                </strong>
+
+                <p>
+
+                    «Мои проверки» показывают
+                    ручные задания, связанные
+                    только с текущей
+                    пользовательской сессией.
+
+                </p>
+
+            </article>
+
+
+            <article>
+
+                <span class="admin-info-grid__number">
+                    02
+                </span>
+
+                <strong>
+                    Глобальные журналы
+                </strong>
+
+                <p>
+
+                    Сотруднику ИБ доступны
+                    сохранённые результаты
+                    всех анализаторов системы.
+
+                </p>
+
+            </article>
+
+
+            <article>
+
+                <span class="admin-info-grid__number">
+                    03
+                </span>
+
+                <strong>
+                    События ИБ
+                </strong>
+
+                <p>
+
+                    Отдельно отображается
+                    автоматический корпоративный
+                    поток Email и Messenger
+                    с итоговой политикой решений.
+
+                </p>
+
+            </article>
+
+        </div>
+
+
+        <p class="admin-prototype-note">
+
+            Текущий прототип не реализует
+            полноценную ролевую аутентификацию.
+
+            Ограничение доступа к этим разделам
+            относится к отдельному этапу внедрения.
+
+        </p>
+
+    </section>
+
+</main>
+
+</body>
+
+</html>

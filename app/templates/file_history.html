@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>{{ page_title }}</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/styles.css') }}?v=11"
+    >
+</head>
+
+<body>
+
+<main class="page-container">
+
+    {% include "partials/admin_header.html" %}
+
+    <header class="page-header">
+
+        <p class="project-label">
+            Административный журнал
+        </p>
+
+        <h1>
+            Журнал проверок
+        </h1>
+
+        <p class="page-description">
+            Сохранённые результаты анализа файлов.
+        </p>
+
+    </header>
+
+    <div class="history-type-tabs">
+
+        <a href="/history">
+            URL-проверки
+        </a>
+
+        <a href="/history/text">
+            Текстовые сообщения
+        </a>
+
+        <a href="/history/email">
+            Письма
+        </a>
+
+        <a
+            href="/history/files"
+            class="active"
+        >
+            Файлы
+        </a>
+
+    </div>
+
+    <section class="analysis-card">
+
+        <form
+            method="get"
+            action="/history/files"
+            class="history-filters"
+        >
+
+            <div class="history-filter-field">
+
+                <label for="risk_level">
+                    Уровень риска
+                </label>
+
+                <select
+                    id="risk_level"
+                    name="risk_level"
+                >
+
+                    <option value="">
+                        Все
+                    </option>
+
+                    {% for value, label in [
+                        ("low", "Низкий"),
+                        ("medium", "Средний"),
+                        ("high", "Высокий")
+                    ] %}
+
+                        <option
+                            value="{{ value }}"
+                            {% if selected_risk_level == value %}
+                                selected
+                            {% endif %}
+                        >
+                            {{ label }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="history-filter-field">
+
+                <label for="has_urls">
+                    URL
+                </label>
+
+                <select
+                    id="has_urls"
+                    name="has_urls"
+                >
+
+                    <option value="">
+                        Все
+                    </option>
+
+                    <option
+                        value="yes"
+                        {% if selected_has_urls == "yes" %}
+                            selected
+                        {% endif %}
+                    >
+                        Есть URL
+                    </option>
+
+                    <option
+                        value="no"
+                        {% if selected_has_urls == "no" %}
+                            selected
+                        {% endif %}
+                    >
+                        Без URL
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="history-filter-field">
+
+                <label for="analysis_limited">
+                    Полнота анализа
+                </label>
+
+                <select
+                    id="analysis_limited"
+                    name="analysis_limited"
+                >
+
+                    <option value="">
+                        Все
+                    </option>
+
+                    <option
+                        value="no"
+                        {% if selected_analysis_limited == "no" %}
+                            selected
+                        {% endif %}
+                    >
+                        Полный
+                    </option>
+
+                    <option
+                        value="yes"
+                        {% if selected_analysis_limited == "yes" %}
+                            selected
+                        {% endif %}
+                    >
+                        Ограниченный
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="history-filter-actions">
+
+                <button
+                    type="submit"
+                    class="filter-submit-button"
+                >
+                    Найти
+                </button>
+
+                <a
+                    href="/history/files"
+                    class="filter-reset-button"
+                >
+                    Сбросить
+                </a>
+
+            </div>
+
+        </form>
+
+        <p class="history-summary">
+
+            Найдено записей:
+
+            <strong>
+                {{ history.total_items }}
+            </strong>
+
+        </p>
+
+        <div class="history-table-wrapper">
+
+            <table class="history-table">
+
+                <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Тип</th>
+                    <th>Риск</th>
+                    <th>Структура</th>
+                    <th>Текст</th>
+                    <th>URL</th>
+                    <th></th>
+                </tr>
+                </thead>
+
+                <tbody>
+
+                {% for item in history.items %}
+
+                    <tr>
+
+                        <td>
+                            {{
+                                item.created_at.strftime(
+                                    "%d.%m.%Y %H:%M:%S"
+                                )
+                            }}
+                            UTC
+                        </td>
+
+                        <td>
+                            {{ item.detected_type | upper }}
+
+                            {% if item.analysis_limited %}
+                                <br>
+                                <small>
+                                    анализ ограничен
+                                </small>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span
+                                class="
+                                    history-risk
+                                    history-risk-{{ item.risk_level }}
+                                "
+                            >
+                                {{ item.final_score }}/100
+                            </span>
+                        </td>
+
+                        <td>
+                            {{ item.structural_score }}/100
+                        </td>
+
+                        <td>
+                            {{ item.text_score }}/100
+                        </td>
+
+                        <td>
+                            {% if item.has_urls %}
+
+                                {{ item.url_count }}
+                                URL,
+                                {{ item.url_score }}/100
+
+                            {% else %}
+
+                                Нет
+
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a
+                                href="/file-analyses/{{ item.id }}"
+                                class="table-link"
+                            >
+                                Открыть
+                            </a>
+                        </td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="7">
+                            История файлов пока пуста.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% if history.total_pages > 1 %}
+
+            <nav class="pagination">
+
+                {% if previous_page_url %}
+
+                    <a href="{{ previous_page_url }}">
+                        ← Предыдущая
+                    </a>
+
+                {% else %}
+
+                    <span class="pagination-disabled">
+                        ← Предыдущая
+                    </span>
+
+                {% endif %}
+
+                <span class="pagination-current">
+                    Страница
+                    {{ history.page }}
+                    из
+                    {{ history.total_pages }}
+                </span>
+
+                {% if next_page_url %}
+
+                    <a href="{{ next_page_url }}">
+                        Следующая →
+                    </a>
+
+                {% else %}
+
+                    <span class="pagination-disabled">
+                        Следующая →
+                    </span>
+
+                {% endif %}
+
+            </nav>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+</body>
+</html>

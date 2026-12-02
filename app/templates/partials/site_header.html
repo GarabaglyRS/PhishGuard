@@ -1,0 +1,105 @@
+{% set current_path = request.url.path %}
+
+<header class="app-topbar">
+
+    <div class="app-topbar__inner">
+
+        <a
+            href="/"
+            class="app-brand"
+            aria-label="Система анализа фишинговых угроз"
+        >
+
+            <span class="app-brand__mark">
+                ФА
+            </span>
+
+            <span class="app-brand__content">
+
+                <strong class="app-brand__title">
+                    Фишинг-анализ
+                </strong>
+
+                <span class="app-brand__subtitle">
+                    Система анализа угроз
+                </span>
+
+            </span>
+
+        </a>
+
+
+        <nav
+            class="app-main-nav"
+            aria-label="Основная навигация"
+        >
+
+            <a
+                href="/"
+                class="
+                    app-main-nav__link
+                    {% if current_path == '/' %}
+                        app-main-nav__link--active
+                    {% endif %}
+                "
+            >
+                URL
+            </a>
+
+
+            <a
+                href="/text-analysis"
+                class="
+                    app-main-nav__link
+                    {% if current_path == '/text-analysis' %}
+                        app-main-nav__link--active
+                    {% endif %}
+                "
+            >
+                Текст
+            </a>
+
+
+            <a
+                href="/email-analysis"
+                class="
+                    app-main-nav__link
+                    {% if current_path == '/email-analysis' %}
+                        app-main-nav__link--active
+                    {% endif %}
+                "
+            >
+                Письмо
+            </a>
+
+
+            <a
+                href="/file-analysis"
+                class="
+                    app-main-nav__link
+                    {% if current_path == '/file-analysis' %}
+                        app-main-nav__link--active
+                    {% endif %}
+                "
+            >
+                Файл
+            </a>
+
+
+            <a
+                href="/my-checks"
+                class="
+                    app-main-nav__link
+                    {% if current_path.startswith('/my-checks') %}
+                        app-main-nav__link--active
+                    {% endif %}
+                "
+            >
+                Мои проверки
+            </a>
+
+        </nav>
+
+    </div>
+
+</header>

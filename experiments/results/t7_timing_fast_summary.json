@@ -1,0 +1,172 @@
+{
+  "metadata": {
+    "created_at_utc": "2026-10-08T09:11:40.517089+00:00",
+    "mode": "fast",
+    "runs_per_scenario": 30,
+    "warmup_runs_per_scenario": 3,
+    "timer": "time.perf_counter_ns",
+    "p95_method": "nearest-rank: x_(ceil(0.95*N)) after ascending sort",
+    "python_version": "3.13.14",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "logical_cpu_count": 12,
+    "environment": {
+      "TEXT_NLP_ENABLED": "true",
+      "DOCUMENT_NLP_ENABLED": "true",
+      "DEEP_DOCUMENT_NLP_ENABLED": "true",
+      "GOOGLE_SAFE_BROWSING_ENABLED": "true",
+      "TEXT_NLP_MODEL": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli",
+      "DOCUMENT_NLP_MODEL": "MoritzLaurer/multilingual-MiniLMv2-L6-mnli-xnli"
+    },
+    "torch": {
+      "version": "2.13.0+cpu",
+      "cuda_available": false,
+      "cuda_device_name": null
+    }
+  },
+  "summary": [
+    {
+      "scope": "scenario",
+      "component": "eml",
+      "scenario": "legitimate_with_pdf_attachment",
+      "n": 30,
+      "mean_ms": 14955.389,
+      "median_ms": 18396.255,
+      "min_ms": 10179.956,
+      "max_ms": 18885.316,
+      "p95_ms": 18796.378,
+      "stdev_ms": 4004.549,
+      "cv_percent": 26.78
+    },
+    {
+      "scope": "scenario",
+      "component": "eml",
+      "scenario": "legitimate_without_attachment",
+      "n": 30,
+      "mean_ms": 17950.151,
+      "median_ms": 19904.963,
+      "min_ms": 10752.388,
+      "max_ms": 74726.693,
+      "p95_ms": 20444.231,
+      "stdev_ms": 11554.101,
+      "cv_percent": 64.37
+    },
+    {
+      "scope": "scenario",
+      "component": "eml",
+      "scenario": "phishing_without_attachment",
+      "n": 30,
+      "mean_ms": 18763.874,
+      "median_ms": 23244.036,
+      "min_ms": 12593.086,
+      "max_ms": 23695.481,
+      "p95_ms": 23633.845,
+      "stdev_ms": 5115.859,
+      "cv_percent": 27.26
+    },
+    {
+      "scope": "scenario",
+      "component": "pdf_fast",
+      "scenario": "document19_pdf_19_pages",
+      "n": 30,
+      "mean_ms": 3495.517,
+      "median_ms": 4287.983,
+      "min_ms": 2341.941,
+      "max_ms": 4454.635,
+      "p95_ms": 4452.677,
+      "stdev_ms": 960.805,
+      "cv_percent": 27.49
+    },
+    {
+      "scope": "scenario",
+      "component": "pdf_fast",
+      "scenario": "small_pdf_1_page",
+      "n": 30,
+      "mean_ms": 548.598,
+      "median_ms": 657.803,
+      "min_ms": 357.025,
+      "max_ms": 767.22,
+      "p95_ms": 710.712,
+      "stdev_ms": 158.106,
+      "cv_percent": 28.82
+    },
+    {
+      "scope": "scenario",
+      "component": "text_fast",
+      "scenario": "legitimate_longer",
+      "n": 30,
+      "mean_ms": 106089.577,
+      "median_ms": 131696.049,
+      "min_ms": 64160.334,
+      "max_ms": 136949.468,
+      "p95_ms": 136891.94,
+      "stdev_ms": 32747.292,
+      "cv_percent": 30.87
+    },
+    {
+      "scope": "scenario",
+      "component": "text_fast",
+      "scenario": "legitimate_short",
+      "n": 30,
+      "mean_ms": 14773.738,
+      "median_ms": 18098.7,
+      "min_ms": 9900.314,
+      "max_ms": 18476.483,
+      "p95_ms": 18426.667,
+      "stdev_ms": 3925.188,
+      "cv_percent": 26.57
+    },
+    {
+      "scope": "scenario",
+      "component": "text_fast",
+      "scenario": "phishing_social_engineering",
+      "n": 30,
+      "mean_ms": 17094.386,
+      "median_ms": 21251.917,
+      "min_ms": 10247.621,
+      "max_ms": 21708.187,
+      "p95_ms": 21634.3,
+      "stdev_ms": 4794.835,
+      "cv_percent": 28.05
+    },
+    {
+      "scope": "component_equal_scenario_aggregate",
+      "component": "eml",
+      "scenario": "ALL_EQUAL_WEIGHT",
+      "n": 90,
+      "mean_ms": 17223.138,
+      "median_ms": 18546.304,
+      "min_ms": 10179.956,
+      "max_ms": 74726.693,
+      "p95_ms": 23528.615,
+      "stdev_ms": 7743.658,
+      "cv_percent": 44.96
+    },
+    {
+      "scope": "component_equal_scenario_aggregate",
+      "component": "pdf_fast",
+      "scenario": "ALL_EQUAL_WEIGHT",
+      "n": 60,
+      "mean_ms": 2022.057,
+      "median_ms": 1554.58,
+      "min_ms": 357.025,
+      "max_ms": 4454.635,
+      "p95_ms": 4437.296,
+      "stdev_ms": 1635.212,
+      "cv_percent": 80.87
+    },
+    {
+      "scope": "component_equal_scenario_aggregate",
+      "component": "text_fast",
+      "scenario": "ALL_EQUAL_WEIGHT",
+      "n": 90,
+      "mean_ms": 45985.9,
+      "median_ms": 21251.917,
+      "min_ms": 9900.314,
+      "max_ms": 136949.468,
+      "p95_ms": 136331.37,
+      "stdev_ms": 46790.691,
+      "cv_percent": 101.75
+    }
+  ]
+}

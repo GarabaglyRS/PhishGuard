@@ -1,0 +1,748 @@
+{# DEEP_PDF_UI_V1 #}
+
+{% macro metric(label, value) %}
+<div>
+    <span>{{ label }}</span>
+    <strong>{{ value }}</strong>
+</div>
+{% endmacro %}
+
+{% macro detail(label, value) %}
+<div>
+    <dt>{{ label }}</dt>
+    <dd>{{ value }}</dd>
+</div>
+{% endmacro %}
+
+{% macro percent(value) %}
+{% if value is not none %}
+    {{ (value * 100) | round(2) }}%
+{% else %}
+    —
+{% endif %}
+{% endmacro %}
+
+{% macro score(value) %}
+{% if value is not none %}
+    {{ value }}/100
+{% else %}
+    —
+{% endif %}
+{% endmacro %}
+
+{% set runs = deep_runs | default([], true) %}
+{% set recommendation = deep_recommendation | default(none) %}
+{% set source_type = analysis.get("detected_type", "pdf") if analysis else "pdf" %}
+{% set source_label = source_type | upper %}
+{% if source_type == "docx" %}
+    {% set source_accept = ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" %}
+{% elif source_type == "xlsx" %}
+    {% set source_accept = ".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" %}
+{% else %}
+    {% set source_accept = ".pdf,application/pdf" %}
+{% endif %}
+
+{#
+    Если уже существует сохранённый Deep-результат,
+    это экран отчёта, а не новая форма загрузки.
+
+    Если Deep выполняется, повторный запуск
+    также не предлагается.
+#}
+
+{% set state = namespace(
+    has_result=false,
+    active=false
+) %}
+
+{% for run in runs %}
+    {% if run.result %}
+        {% set state.has_result = true %}
+    {% endif %}
+
+    {% if run.status in ["queued", "running"] %}
+        {% set state.active = true %}
+    {% endif %}
+{% endfor %}
+
+{% set show_launch =
+    not state.has_result
+    and not state.active
+%}
+
+
+<section
+    class="analysis-card"
+    id="deep-analysis"
+    data-deep-panel
+    data-source-job-id="{{ deep_source_job.id }}"
+    data-source-type="{{ source_type }}"
+>
+
+    <div class="section-heading">
+
+        <div>
+
+            <p class="result-label">
+                Дополнительная проверка
+            </p>
+
+            <h2>
+                {% if state.has_result %}
+                    Результаты Deep Analysis
+                {% elif state.active %}
+                    Глубокий анализ выполняется
+                {% else %}
+                    Глубокий анализ документа
+                {% endif %}
+            </h2>
+
+            <p class="section-description">
+                mDeBERTa исследует выбранные
+                информативные текстовые фрагменты {{ source_label }}.
+                Исходный Fast-результат и независимые
+                структурные, URL и TI-сигналы
+                не изменяются.
+            </p>
+
+        </div>
+
+        <span class="version-badge">
+            Deep
+        </span>
+
+    </div>
+
+
+    {# ФОРМА ПОКАЗЫВАЕТСЯ ТОЛЬКО ДО DEEP #}
+
+    {% if show_launch %}
+
+    <section
+        class="saved-component-section"
+        data-deep-launch
+    >
+
+        {% if recommendation %}
+
+        <div class="section-heading">
+
+            <div>
+
+                <h3>
+                    Рекомендация
+                </h3>
+
+                <p class="section-description">
+
+                    {% if recommendation.get("level") == "strongly_recommended" %}
+
+                        <strong>
+                            Настоятельно рекомендуется
+                        </strong>
+
+                    {% elif recommendation.get("level") == "recommended" %}
+
+                        <strong>
+                            Рекомендуется
+                        </strong>
+
+                    {% else %}
+
+                        <strong>
+                            Доступен по желанию
+                        </strong>
+
+                    {% endif %}
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <p class="file-analysis-note">
+            {{ recommendation.get("message", "") }}
+        </p>
+
+        {% if recommendation.get("reasons") %}
+
+        <details class="file-analysis-note">
+
+            <summary>
+                Почему предлагается Deep Analysis
+            </summary>
+
+            <div class="evidence-list">
+
+                {% for reason in recommendation.get("reasons", []) %}
+
+                    <p>
+                        {{ reason }}
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </details>
+
+        {% endif %}
+
+        {% endif %}
+
+
+        <div
+            data-deep-source-loading
+            role="status"
+            aria-live="polite"
+        >
+            Проверяется доступность исходного документа…
+        </div>
+
+
+        {# ОСНОВНОЙ СЦЕНАРИЙ: БЕЗ ПОВТОРНОЙ ЗАГРУЗКИ #}
+
+        <div
+            data-deep-instant
+            hidden
+            style="display:none"
+        >
+
+            <p class="file-analysis-note">
+                Исходный {{ source_label }} временно доступен.
+                Выбирать его повторно не нужно.
+            </p>
+
+            <button
+                type="button"
+                class="email-analyze-button"
+                data-deep-start-current
+            >
+                Запустить глубокий анализ
+            </button>
+
+            <p
+                class="file-analysis-note"
+                data-deep-expiry
+            ></p>
+
+        </div>
+
+
+        {# ЕСЛИ ДРУГОЙ ЗАПРОС УЖЕ ЗАПУСТИЛ DEEP #}
+
+        <div
+            data-deep-active
+            hidden
+            style="display:none"
+        >
+
+            <p class="file-analysis-note">
+                Для этого документа уже
+                выполняется Deep Analysis.
+            </p>
+
+            <a
+                href="#deep-analysis"
+                class="secondary-button"
+                data-deep-active-link
+            >
+                Открыть выполняющийся Deep
+            </a>
+
+        </div>
+
+
+        {#
+            РЕЗЕРВНЫЙ СЦЕНАРИЙ.
+
+            Он нужен только если исходный файл
+            уже недоступен. Форма дополнительно
+            скрыта внутри details.
+        #}
+
+        <div
+            data-deep-fallback
+            hidden
+            style="display:none"
+        >
+
+            <p class="file-analysis-note">
+                Исходный документ больше не доступен
+                во временной памяти.
+
+                Такое возможно после перезапуска сервера
+                или вытеснения временной копии из памяти.
+                Можно повторно выбрать тот же документ.
+            </p>
+
+            <details class="file-analysis-note">
+
+                <summary>
+                    Повторно выбрать исходный {{ source_label }}
+                </summary>
+
+                <form
+                    class="email-upload-form"
+                    data-deep-upload-form
+                    method="post"
+                    action="/api/v1/deep/document/{{ deep_source_job.id }}"
+                    enctype="multipart/form-data"
+                >
+
+                    <label class="email-upload-box">
+
+                        <span class="email-upload-title">
+                            Выберите исходный {{ source_label }}
+                        </span>
+
+                        <span class="email-upload-description">
+                            Тот же {{ source_label }}-файл, до 25 МиБ.
+                            SHA-256 будет проверен.
+                        </span>
+
+                        <input
+                            type="file"
+                            name="file"
+                            accept="{{ source_accept }}"
+                            required
+                        >
+
+                    </label>
+
+                    <button
+                        type="submit"
+                        class="email-analyze-button"
+                    >
+                        Запустить глубокий анализ
+                    </button>
+
+                </form>
+
+            </details>
+
+        </div>
+
+
+        <p
+            class="file-analysis-note"
+            data-deep-upload-status
+            role="status"
+            aria-live="polite"
+            hidden
+            style="display:none"
+        ></p>
+
+        <p class="file-analysis-note">
+            После запуска можно перейти в другой
+            раздел. Deep выполняется в фоне и
+            сохраняется в «Моих проверках».
+        </p>
+
+        <p class="file-analysis-note">
+            Выборочный семантический анализ
+            не гарантирует обнаружение всех угроз.
+            Отсутствие сигнала не доказывает
+            безопасность документа.
+        </p>
+
+    </section>
+
+    {% endif %}
+
+
+    {# РЕЗУЛЬТАТЫ ВСЕГДА НИЖЕ FAST-ОТЧЁТА #}
+
+    {% if show_deep_results | default(false) %}
+
+    <section class="saved-component-section">
+
+        {% if runs %}
+
+            {% for run in runs %}
+
+            <article
+                class="email-attachment-item"
+                data-deep-run
+                data-deep-job-id="{{ run.id }}"
+                data-deep-job-status="{{ run.status }}"
+                {% if run.focused %}
+                    id="deep-run-{{ run.id }}"
+                {% endif %}
+            >
+
+                <div class="section-heading">
+
+                    <div>
+
+                        <p class="result-label">
+                            Deep-задание
+                        </p>
+
+                        <h3>
+                            {% if run.status == "queued" %}
+                                Ожидает выполнения
+                            {% elif run.status == "running" %}
+                                Анализ выполняется
+                            {% elif run.status == "failed" %}
+                                Анализ не завершён
+                            {% else %}
+                                Глубокий анализ завершён
+                            {% endif %}
+                        </h3>
+
+                    </div>
+
+                    <span class="version-badge">
+                        Deep
+                    </span>
+
+                </div>
+
+
+                <p class="file-analysis-note">
+                    ID задания:
+                    <code>{{ run.id }}</code>
+                </p>
+
+
+                {% if run.status in ["queued", "running"] %}
+
+                    <p
+                        class="section-description"
+                        data-deep-stage
+                    >
+                        {{ run.current_stage }}
+                    </p>
+
+                    <div class="risk-progress">
+
+                        <div
+                            class="risk-progress-value"
+                            data-deep-progress-bar
+                            style="width: {{ run.progress }}%;"
+                        ></div>
+
+                    </div>
+
+                    <p
+                        class="file-analysis-note"
+                        data-deep-progress-label
+                    >
+                        {{ run.progress }}%
+                    </p>
+
+                {% elif run.status == "failed" %}
+
+                    <p class="file-analysis-note">
+                        {{
+                            run.error_message
+                            or
+                            "Глубокий анализ завершился ошибкой."
+                        }}
+                    </p>
+
+                {% endif %}
+
+
+                {% if run.result_missing %}
+
+                    <p class="file-analysis-note">
+                        Связанная запись Deep-результата
+                        отсутствует или не соответствует
+                        исходной проверке.
+                    </p>
+
+                {% endif %}
+
+
+                {% if run.result %}
+
+                {% set deep_result = run.result %}
+
+                <div class="email-score-grid">
+
+                    {{
+                        metric(
+                            "Решение Deep",
+                            "Обнаружен фишинговый сигнал"
+                            if deep_result.decision == "phishing"
+                            else "Неоднозначно"
+                            if deep_result.decision == "uncertain"
+                            else "Сигнал не подтверждён"
+                            if deep_result.decision == "not_phishing"
+                            else "Нет оценки"
+                        )
+                    }}
+
+                    {{
+                        metric(
+                            "Оценка документа",
+                            percent(
+                                deep_result.document_phishing_probability
+                            )
+                        )
+                    }}
+
+                    {{
+                        metric(
+                            "Сильнейший фрагмент",
+                            percent(
+                                deep_result.strongest_fragment_probability
+                            )
+                        )
+                    }}
+
+                    {{
+                        metric(
+                            "NLP-риск Deep",
+                            score(deep_result.risk_score)
+                        )
+                    }}
+
+                </div>
+
+
+                <p class="file-analysis-note">
+                    Оценки класса «фишинг» являются
+                    выходами zero-shot модели, а не
+                    откалиброванными вероятностями.
+                    NLP-риск Deep не является новым
+                    итоговым риском всего PDF.
+                </p>
+
+
+                {% if deep_result.decision == "uncertain" %}
+
+                    <p class="file-analysis-note">
+                        Модель обнаружила неоднозначные
+                        признаки. Это не означает,
+                        что документ безопасен.
+                    </p>
+
+                {% elif deep_result.decision == "not_phishing" %}
+
+                    <p class="file-analysis-note">
+                        Фишинговый сигнал в выбранных
+                        фрагментах не подтверждён.
+                        Независимые структурные, URL
+                        и TI-сигналы Fast сохраняют силу.
+                    </p>
+
+                {% elif deep_result.decision == "phishing" %}
+
+                    <p class="file-analysis-note">
+                        Deep обнаружил фишинговый
+                        семантический сигнал. Пороговые
+                        правила предварительные и
+                        будут проверены на VAL-1.
+                    </p>
+
+                {% elif deep_result.status in ["unavailable", "disabled", "empty"] %}
+
+                    <p class="file-analysis-note">
+                        Семантическая оценка недоступна.
+                        Это не является отрицательным
+                        результатом проверки.
+                    </p>
+
+                {% endif %}
+
+
+                <section class="saved-component-section">
+
+                    <h4>
+                        Модель и охват
+                    </h4>
+
+                    <dl class="url-details">
+
+                        {{ detail("Статус NLP", deep_result.status) }}
+
+                        {{ detail("Модель", deep_result.model_name or "—") }}
+
+                        {{ detail("Метод агрегации", deep_result.aggregation_method or "—") }}
+
+                        {{ detail("Порог фишинга", percent(deep_result.phishing_threshold)) }}
+
+                        {{ detail("Порог сильного фрагмента", percent(deep_result.strong_fragment_threshold)) }}
+
+                        {{ detail("Кандидатов", deep_result.candidate_fragment_count) }}
+
+                        {{ detail("Выбрано фрагментов", deep_result.selected_fragment_count) }}
+
+                        {{ detail("Фрагментов выше порога", deep_result.supporting_fragment_count) }}
+
+                        {{ detail("Сильных фрагментов", deep_result.strong_fragment_count) }}
+
+                        {{ detail("Неоднозначных фрагментов", deep_result.uncertain_fragment_count) }}
+
+                        {{ detail("Страниц PDF", deep_result.page_count) }}
+
+                        {{ detail("Страниц с текстом", deep_result.pages_with_text) }}
+
+                        {{ detail("Извлечено символов", deep_result.extracted_text_length) }}
+
+                        {{ detail("Ограничен анализ", "Да" if deep_result.analysis_limited else "Нет") }}
+
+                        {{ detail("Текст parser усечён", "Да" if deep_result.text_truncated else "Нет") }}
+
+                        {{ detail("Ошибок извлечения", deep_result.text_extraction_error_count) }}
+
+                        {{ detail("Inference", (deep_result.inference_seconds | round(2) | string) ~ " с") }}
+
+                        {{ detail("Общее время", (deep_result.total_seconds | round(2) | string) ~ " с") }}
+
+                        {{ detail("Версия анализатора", deep_result.analyzer_version) }}
+
+                    </dl>
+
+                </section>
+
+
+                {% if deep_result.analysis_limited %}
+
+                    <p class="file-analysis-note">
+                        Анализ ограничен: применялся
+                        выбор фрагментов, усечение текста
+                        или возникли ошибки извлечения.
+                        Неисследованные области могут
+                        содержать признаки, которые
+                        модель не увидела.
+                    </p>
+
+                {% endif %}
+
+
+                {% if deep_result.fragment_results %}
+
+                <section class="saved-component-section">
+
+                    <h4>
+                        Выбранные фрагменты
+                    </h4>
+
+                    <div class="email-attachment-list">
+
+                        {% for fragment in deep_result.fragment_results %}
+
+                        <article class="email-attachment-item">
+
+                            <div class="evidence-heading">
+
+                                <strong>
+                                    {{
+                                        fragment.get(
+                                            "position_label",
+                                            "Фрагмент"
+                                        )
+                                    }}
+                                </strong>
+
+                                <span>
+                                    {{
+                                        percent(
+                                            fragment.get(
+                                                "phishing_probability"
+                                            )
+                                        )
+                                    }}
+                                </span>
+
+                            </div>
+
+                            <dl class="embedded-url-details">
+
+                                {{
+                                    detail(
+                                        "Источник выбора",
+                                        fragment.get("source", "—")
+                                    )
+                                }}
+
+                                {{
+                                    detail(
+                                        "Диапазон символов",
+                                        (fragment.get("start", 0) | string)
+                                        ~ "–"
+                                        ~ (fragment.get("end", 0) | string)
+                                    )
+                                }}
+
+                                {{
+                                    detail(
+                                        "NLP-риск",
+                                        score(
+                                            fragment.get("risk_score")
+                                        )
+                                    )
+                                }}
+
+                            </dl>
+
+                        </article>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <p class="file-analysis-note">
+                        Тексты фрагментов не сохраняются
+                        и в отчёте не отображаются.
+                    </p>
+
+                </section>
+
+                {% endif %}
+
+
+                <p class="file-analysis-note">
+                    ID результата:
+                    <code>{{ deep_result.id }}</code>
+                </p>
+
+                {% endif %}
+
+
+                <div class="detail-actions">
+
+                    <a
+                        href="{{ run.detail_url }}"
+                        class="secondary-button"
+                    >
+                        Открыть этот Deep-запуск
+                    </a>
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        {% else %}
+
+            <p class="empty-evidence">
+                Глубокий анализ ещё не запускался.
+            </p>
+
+        {% endif %}
+
+    </section>
+
+    {% elif not show_launch %}
+
+        <div class="detail-actions">
+
+            <a
+                href="/my-checks/{{ deep_source_job.id }}#deep-analysis"
+                class="secondary-button"
+            >
+                Открыть полный отчёт и Deep-результаты
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>

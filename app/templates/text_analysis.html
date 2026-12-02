@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>
+        {{ page_title }}
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/styles.css') }}?v=21"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', path='/url_result_dashboard.css') }}?v=2"
+    >
+
+</head>
+
+
+<body>
+
+<main class="page-container">
+
+    {% include "partials/user_header.html" %}
+
+
+    <header class="page-header">
+
+        <p class="project-label">
+            Анализ социальной инженерии
+        </p>
+
+        <h1>
+            Анализ текстового сообщения
+        </h1>
+
+        <p class="page-description">
+
+            Система анализирует манипулятивные
+            признаки, выполняет семантическую
+            NLP-проверку и проверяет найденные
+            в сообщении URL.
+
+        </p>
+
+    </header>
+
+
+    <!-- ==================================================
+         INPUT
+         ================================================== -->
+
+    <section class="analysis-card">
+
+        <div class="section-heading">
+
+            <div>
+
+                <h2>
+                    Текст сообщения
+                </h2>
+
+                <p class="section-description">
+
+                    Вставьте сообщение
+                    из электронной почты,
+                    мессенджера или
+                    корпоративного чата.
+
+                </p>
+
+            </div>
+
+            <span class="version-badge">
+                Text Analyzer 2.1
+            </span>
+
+        </div>
+
+
+        <form
+            method="post"
+            action="/analyze-text"
+            class="text-analysis-form"
+        >
+
+            <label for="text">
+                Сообщение
+            </label>
+
+            <textarea
+                id="text"
+                name="text"
+                maxlength="20000"
+                rows="10"
+                placeholder="Введите текст сообщения для проверки..."
+                required
+            >{{ submitted_text or "" }}</textarea>
+
+
+            <div class="text-form-footer">
+
+                <span>
+
+                    Не вводите реальные пароли,
+                    банковские данные или
+                    коды подтверждения.
+
+                </span>
+
+                <button type="submit">
+                    Проверить сообщение
+                </button>
+
+            </div>
+
+        </form>
+
+
+        {% if error %}
+
+            <section class="error-card">
+
+                <h3>
+                    Не удалось проверить сообщение
+                </h3>
+
+                <p>
+                    {{ error }}
+                </p>
+
+            </section>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- ==================================================
+         RESULT DASHBOARD
+         ================================================== -->
+
+    {% if result %}
+
+        <section
+            class="
+                pg-url-dashboard
+                result-{{ result.risk_level }}
+            "
+        >
+
+            <!-- ==========================================
+                 SUMMARY
+                 ========================================== -->
+
+            <header class="pg-result-hero">
+
+                <div class="pg-result-hero__main">
+
+                    <div class="pg-result-hero__meta">
+
+                        <span class="pg-result-hero__eyebrow">
+                            РЕЗУЛЬТАТ ПРОВЕРКИ
+                        </span>
+
+                        <span
+                            class="
+                                pg-risk-status
+                                pg-risk-status--{{ result.risk_level }}
+                            "
+                        >
+
+                            {% if result.risk_level == "low" %}
+
+                                LOW
+
+                            {% elif result.risk_level == "medium" %}
+
+                                MEDIUM
+
+                            {% else %}
+
+                                HIGH
+
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+
+                    <h2 class="pg-result-hero__title">
+
+                        {% if result.risk_level == "low" %}
+
+                            Низкий уровень риска
+
+                        {% elif result.risk_level == "medium" %}
+
+                            Сообщение выглядит подозрительно
+
+                        {% else %}
+
+                            Высокий риск социальной инженерии
+
+                        {% endif %}
+
+                    </h2>
+
+
+                    <p class="pg-result-hero__summary">
+                        {{ result.summary }}
+                    </p>
+
+                </div>
+
+
+                <div class="pg-result-score">
+
+                    <strong>
+                        {{ result.score }}
+                    </strong>
+
+                    <span>
+                        из 100
+                    </span>
+
+                </div>
+
+
+                <div class="pg-result-riskbar">
+
+                    <span
+                        style="
+                            width:
+                            {{ result.score }}%;
+                        "
+                    ></span>
+
+                </div>
+
+            </header>
+
+
+            <!-- ==========================================
+                 OVERVIEW METRICS
+                 ========================================== -->
+
+            <section class="pg-dashboard-section">
+
+                <div class="pg-dashboard-heading">
+
+                    <div>
+
+                        <span class="pg-dashboard-heading__eyebrow">
+                            ОБЩАЯ КАРТИНА
+                        </span>
+
+                        <h3>
+                            Результаты компонентов анализа
+                        </h3>
+
+                    </div>
+
+                    <p>
+                        Текстовые эвристики,
+                        семантическая модель и найденные
+                        ссылки показаны отдельно.
+                    </p>
+
+                </div>
+
+
+                <div class="pg-metric-grid">
+
+                    <article class="pg-metric-card">
+
+                        <span class="pg-metric-card__index">
+                            01
+                        </span>
+
+                        <span class="pg-metric-card__label">
+                            Эвристический риск
+                        </span>
+
+                        <strong class="pg-metric-card__value">
+                            {{ result.text_score }}
+                        </strong>
+
+                        <span class="pg-metric-card__caption">
+                            Манипулятивные признаки текста
+                        </span>
+
+                    </article>
+
+
+                    <article class="pg-metric-card">
+
+                        <span class="pg-metric-card__index">
+                            02
+                        </span>
+
+                        <span class="pg-metric-card__label">
+                            NLP-риск
+                        </span>
+
+                        <strong class="pg-metric-card__value">
+                            {{ result.nlp_score }}
+                        </strong>
+
+                        <span class="pg-metric-card__caption">
+                            Семантическая zero-shot модель
+                        </span>
+
+                    </article>
+
+
+                    <article class="pg-metric-card">
+
+                        <span class="pg-metric-card__index">
+                            03
+                        </span>
+
+                        <span class="pg-metric-card__label">
+                            Риск URL
+                        </span>
+
+                        <strong class="pg-metric-card__value">
+                            {{ result.url_score }}
+                        </strong>
+
+                        <span class="pg-metric-card__caption">
+                            Максимальный риск найденных ссылок
+                        </span>
+
+                    </article>
+
+
+                    <article class="pg-metric-card">
+
+                        <span class="pg-metric-card__index">
+                            04
+                        </span>
+
+                        <span class="pg-metric-card__label">
+                            Найдено URL
+                        </span>
+
+                        <strong class="pg-metric-card__value">
+                            {{ result.extracted_url_count }}
+                        </strong>
+
+                        <span class="pg-metric-card__caption">
+                            Ссылок в исходном сообщении
+                        </span>
+
+                    </article>
+
+
+                    <article class="pg-metric-card pg-metric-card--accent">
+
+                        <span class="pg-metric-card__index">
+                            05
+                        </span>
+
+                        <span class="pg-metric-card__label">
+                            Итоговый риск
+                        </span>
+
+                        <strong class="pg-metric-card__value">
+                            {{ result.score }}
+                        </strong>
+
+                        <span class="pg-metric-card__caption">
+                            Финальная оценка 0–100
+                        </span>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+
+            <!-- ==========================================
+                 WHY + INFO
+                 ========================================== -->
+
+            <section class="pg-result-overview-grid">
+
+                <article class="pg-overview-card">
+
+                    <div class="pg-overview-card__header">
+
+                        <div>
+
+                            <span class="pg-dashboard-heading__eyebrow">
+                                ОБЪЯСНЕНИЕ
+                            </span>
+
+                            <h3>
+                                Почему такой результат
+                            </h3>
+
+                        </div>
+
+
+                        <span class="pg-overview-card__count">
+                            {{ result.evidence | length }}
+                            признаков
+                        </span>
+
+                    </div>
+
+
+                    {% if result.evidence %}
+
+                        <div class="pg-reason-list">
+
+                            {% for item in result.evidence[:4] %}
+
+                                <div
+                                    class="
+                                        pg-reason-item
+                                        pg-reason-item--{{ item.severity }}
+                                    "
+                                >
+
+                                    <div>
+
+                                        <strong>
+                                            {{ item.title }}
+                                        </strong>
+
+                                        <p>
+                                            {{ item.description }}
+                                        </p>
+
+                                    </div>
+
+
+                                    <span class="pg-reason-item__score">
+                                        +{{ item.score }}
+                                    </span>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+
+                        {% if result.evidence | length > 4 %}
+
+                            <p class="pg-card-note">
+
+                                Ещё
+                                {{ (result.evidence | length) - 4 }}
+                                признаков доступны
+                                в полном отчёте ниже.
+
+                            </p>
+
+                        {% endif %}
+
+
+                    {% else %}
+
+                        <div class="pg-positive-state">
+
+                            <span>
+                                ✓
+                            </span>
+
+                            <p>
+                                Явные манипулятивные
+                                эвристические признаки
+                                не обнаружены.
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                </article>
+
+
+                <article class="pg-overview-card">
+
+                    <div class="pg-overview-card__header">
+
+                        <div>
+
+                            <span class="pg-dashboard-heading__eyebrow">
+                                ОСНОВНЫЕ СВЕДЕНИЯ
+                            </span>
+
+                            <h3>
+                                Данные проверки
+                            </h3>
+
+                        </div>
+
+                    </div>
+
+
+                    <dl class="pg-key-data">
+
+                        <div>
+
+                            <dt>
+                                Символов
+                            </dt>
+
+                            <dd>
+                                {{ result.text_length }}
+                            </dd>
+
+                        </div>
+
+
+                        <div>
+
+                            <dt>
+                                Слов
+                            </dt>
+
+                            <dd>
+                                {{ result.word_count }}
+                            </dd>
+
+                        </div>
+
+
+                        <div>
+
+                            <dt>
+                                NLP
+                            </dt>
+
+                            <dd>
+                                {{ result.nlp_analysis.status }}
+                            </dd>
+
+                        </div>
+
+
+                        <div>
+
+                            <dt>
+                                URL
+                            </dt>
+
+                            <dd>
+                                {{ result.extracted_url_count }}
+                            </dd>
+
+                        </div>
+
+
+                        <div>
+
+                            <dt>
+                                Версия анализатора
+                            </dt>
+
+                            <dd>
+                                {{ result.analyzer_version }}
+                            </dd>
+
+                        </div>
+
+                    </dl>
+
+
+                    {% if result.analysis_id %}
+
+                        <div class="pg-analysis-id">
+
+                            <span>
+                                ID проверки
+                            </span>
+
+                            <code>
+                                {{ result.analysis_id }}
+                            </code>
+
+                        </div>
+
+                    {% endif %}
+
+                </article>
+
+            </section>
+
+
+            <!-- ==========================================
+                 FULL REPORT
+                 ========================================== -->
+
+            <section class="pg-full-report">
+
+                <div class="pg-dashboard-heading">
+
+                    <div>
+
+                        <span class="pg-dashboard-heading__eyebrow">
+                            ПОЛНЫЙ ОТЧЁТ
+                        </span>
+
+                        <h3>
+                            Подробности анализа
+                        </h3>
+
+                    </div>
+
+                    <p>
+                        Все результаты старого отчёта
+                        сохранены и доступны ниже.
+                    </p>
+
+                </div>
+
+
+                <div class="pg-detail-grid">
+
+
+                    <!-- ==================================
+                         NLP
+                         ================================== -->
+
+                    <details class="pg-detail-card">
+
+                        <summary>
+
+                            <span class="pg-detail-card__number">
+                                01
+                            </span>
+
+                            <span>
+
+                                <strong>
+                                    Семантический NLP-анализ
+                                </strong>
+
+                                <small>
+                                    Вероятность фишинга,
+                                    порог и смысловые категории
+                                </small>
+
+                            </span>
+
+                            <span class="pg-detail-card__arrow">
+                                ↓
+                            </span>
+
+                        </summary>
+
+
+                        <div class="pg-detail-card__body">
+
+                            <div class="pg-inline-status">
+
+                                <span>
+                                    Статус модели
+                                </span>
+
+                                <strong>
+                                    {{ result.nlp_analysis.status }}
+                                </strong>
+
+                            </div>
+
+
+                            {% if result.nlp_analysis.status == "available" %}
+
+                                <div class="pg-detail-metrics">
+
+                                    <div>
+
+                                        <span>
+                                            Оценка класса «фишинг»
+                                        </span>
+
+                                        <strong>
+
+                                            {% if result.nlp_analysis.phishing_probability_percent is not none %}
+
+                                                {{
+                                                    result
+                                                    .nlp_analysis
+                                                    .phishing_probability_percent
+                                                }}%
+
+                                            {% else %}
+
+                                                —
+
+                                            {% endif %}
+
+                                        </strong>
+
+                                    </div>
+
+
+                                    <div>
+
+                                        <span>
+                                            Порог решения
+                                        </span>
+
+                                        <strong>
+
+                                            {% if result.nlp_analysis.phishing_threshold is not none %}
+
+                                                {{
+                                                    (
+                                                        result
+                                                        .nlp_analysis
+                                                        .phishing_threshold
+                                                        * 100
+                                                    )
+                                                    | round(2)
+                                                }}%
+
+                                            {% else %}
+
+                                                —
+
+                                            {% endif %}
+
+                                        </strong>
+
+                                    </div>
+
+
+                                    <div>
+
+                                        <span>
+                                            Решение NLP
+                                        </span>
+
+                                        <strong>
+
+                                            {% if result.nlp_analysis.predicted_phishing %}
+
+                                                Фишинговое
+
+                                            {% else %}
+
+                                                Ниже порога
+
+                                            {% endif %}
+
+                                        </strong>
+
+                                    </div>
+
+                                </div>
+
+
+                                {% if result.nlp_analysis.categories %}
+
+                                    <div class="pg-detail-evidence">
+
+                                        {% for category
+                                              in result.nlp_analysis.categories %}
+
+                                            <article>
+
+                                                <div>
+
+                                                    <strong>
+                                                        {{ category.label }}
+                                                    </strong>
+
+                                                    {% if category.detected %}
+
+                                                        <p>
+                                                            Выраженный
+                                                            смысловой признак
+                                                        </p>
+
+                                                    {% else %}
+
+                                                        <p>
+                                                            Ниже порога
+                                                            смыслового признака
+                                                        </p>
+
+                                                    {% endif %}
+
+                                                </div>
+
+                                                <span>
+                                                    {{ category.score_percent }}%
+                                                </span>
+
+                                            </article>
+
+                                        {% endfor %}
+
+                                    </div>
+
+                                {% endif %}
+
+
+                                {% if result.nlp_analysis.text_truncated %}
+
+                                    <p class="pg-detail-message">
+
+                                        Сообщение было длинным,
+                                        поэтому NLP обработал
+                                        ограниченное число фрагментов.
+
+                                    </p>
+
+                                {% endif %}
+
+
+                                <p class="pg-detail-message">
+
+                                    NLP-оценка является результатом
+                                    семантической zero-shot классификации
+                                    и используется совместно с другими
+                                    компонентами анализа.
+
+                                </p>
+
+
+                            {% else %}
+
+                                <p class="pg-detail-message">
+                                    {{ result.nlp_analysis.message }}
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+                    </details>
+
+
+                    <!-- ==================================
+                         EVIDENCE
+                         ================================== -->
+
+                    <details class="pg-detail-card">
+
+                        <summary>
+
+                            <span class="pg-detail-card__number">
+                                02
+                            </span>
+
+                            <span>
+
+                                <strong>
+                                    Объяснимые признаки
+                                </strong>
+
+                                <small>
+                                    Все эвристические evidence
+                                    и найденные фрагменты
+                                </small>
+
+                            </span>
+
+                            <span class="pg-detail-card__arrow">
+                                ↓
+                            </span>
+
+                        </summary>
+
+
+                        <div class="pg-detail-card__body">
+
+                            {% if result.evidence %}
+
+                                <div class="pg-detail-evidence">
+
+                                    {% for item in result.evidence %}
+
+                                        <article
+                                            class="
+                                                pg-detail-evidence__item
+                                                pg-detail-evidence__item--{{ item.severity }}
+                                            "
+                                        >
+
+                                            <div>
+
+                                                <strong>
+                                                    {{ item.title }}
+                                                </strong>
+
+                                                <p>
+                                                    {{ item.description }}
+                                                </p>
+
+
+                                                {% if item.matched_fragments %}
+
+                                                    <div class="matched-fragments">
+
+                                                        {% for fragment
+                                                              in item.matched_fragments %}
+
+                                                            <span>
+                                                                {{ fragment }}
+                                                            </span>
+
+                                                        {% endfor %}
+
+                                                    </div>
+
+                                                {% endif %}
+
+
+                                                <code>
+                                                    {{ item.code }}
+                                                </code>
+
+                                            </div>
+
+
+                                            <span>
+                                                +{{ item.score }}
+                                            </span>
+
+                                        </article>
+
+                                    {% endfor %}
+
+                                </div>
+
+
+                            {% else %}
+
+                                <div class="pg-positive-state">
+
+                                    <span>
+                                        ✓
+                                    </span>
+
+                                    <p>
+                                        Эвристические правила
+                                        не обнаружили явных
+                                        манипулятивных формулировок.
+                                    </p>
+
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    </details>
+
+
+                    <!-- ==================================
+                         URLS
+                         ================================== -->
+
+                    <details class="pg-detail-card">
+
+                        <summary>
+
+                            <span class="pg-detail-card__number">
+                                03
+                            </span>
+
+                            <span>
+
+                                <strong>
+                                    URL в сообщении
+                                </strong>
+
+                                <small>
+                                    {{ result.extracted_url_count }}
+                                    найденных ссылок
+                                </small>
+
+                            </span>
+
+                            <span class="pg-detail-card__arrow">
+                                ↓
+                            </span>
+
+                        </summary>
+
+
+                        <div class="pg-detail-card__body">
+
+                            {% if result.urls %}
+
+                                <div class="pg-detail-evidence">
+
+                                    {% for item in result.urls %}
+
+                                        <article
+                                            class="
+                                                pg-detail-evidence__item
+                                                pg-detail-evidence__item--{{ item.risk_level }}
+                                            "
+                                        >
+
+                                            <div>
+
+                                                <strong>
+                                                    {{ item.hostname }}
+                                                </strong>
+
+                                                <p>
+                                                    {{ item.summary }}
+                                                </p>
+
+
+                                                <dl class="pg-detail-list">
+
+                                                    <div>
+
+                                                        <dt>
+                                                            Нормализованный URL
+                                                        </dt>
+
+                                                        <dd>
+                                                            {{ item.normalized_url }}
+                                                        </dd>
+
+                                                    </div>
+
+
+                                                    <div>
+
+                                                        <dt>
+                                                            Основной домен
+                                                        </dt>
+
+                                                        <dd>
+                                                            {{ item.registered_domain }}
+                                                        </dd>
+
+                                                    </div>
+
+
+                                                    <div>
+
+                                                        <dt>
+                                                            ML URL Analyzer
+                                                        </dt>
+
+                                                        <dd>
+
+                                                            {% if item.ml_probability_percent is not none %}
+
+                                                                {{
+                                                                    item
+                                                                    .ml_probability_percent
+                                                                }}%
+
+                                                            {% else %}
+
+                                                                Недоступно
+
+                                                            {% endif %}
+
+                                                        </dd>
+
+                                                    </div>
+
+
+                                                    <div>
+
+                                                        <dt>
+                                                            Threat Intelligence
+                                                        </dt>
+
+                                                        <dd>
+
+                                                            {% if item.threat_intelligence_matched %}
+
+                                                                Обнаружено совпадение
+
+                                                            {% else %}
+
+                                                                Совпадений нет
+
+                                                            {% endif %}
+
+                                                        </dd>
+
+                                                    </div>
+
+                                                </dl>
+
+                                            </div>
+
+
+                                            <span>
+                                                {{ item.score }}/100
+                                            </span>
+
+                                        </article>
+
+                                    {% endfor %}
+
+                                </div>
+
+
+                            {% else %}
+
+                                <div class="pg-positive-state">
+
+                                    <span>
+                                        ✓
+                                    </span>
+
+                                    <p>
+                                        URL в сообщении
+                                        не обнаружены.
+
+                                        Итог рассчитан по текстовым
+                                        эвристикам и NLP-анализу.
+                                    </p>
+
+                                </div>
+
+                            {% endif %}
+
+                        </div>
+
+                    </details>
+
+
+                    <!-- ==================================
+                         TECHNICAL
+                         ================================== -->
+
+                    <details class="pg-detail-card">
+
+                        <summary>
+
+                            <span class="pg-detail-card__number">
+                                04
+                            </span>
+
+                            <span>
+
+                                <strong>
+                                    Технические сведения
+                                </strong>
+
+                                <small>
+                                    Размер текста,
+                                    версия и идентификатор
+                                </small>
+
+                            </span>
+
+                            <span class="pg-detail-card__arrow">
+                                ↓
+                            </span>
+
+                        </summary>
+
+
+                        <div class="pg-detail-card__body">
+
+                            <dl class="pg-detail-list">
+
+                                <div>
+
+                                    <dt>
+                                        Количество символов
+                                    </dt>
+
+                                    <dd>
+                                        {{ result.text_length }}
+                                    </dd>
+
+                                </div>
+
+
+                                <div>
+
+                                    <dt>
+                                        Количество слов
+                                    </dt>
+
+                                    <dd>
+                                        {{ result.word_count }}
+                                    </dd>
+
+                                </div>
+
+
+                                <div>
+
+                                    <dt>
+                                        Версия анализатора
+                                    </dt>
+
+                                    <dd>
+                                        {{ result.analyzer_version }}
+                                    </dd>
+
+                                </div>
+
+
+                                {% if result.analysis_id %}
+
+                                    <div>
+
+                                        <dt>
+                                            Идентификатор проверки
+                                        </dt>
+
+                                        <dd>
+                                            {{ result.analysis_id }}
+                                        </dd>
+
+                                    </div>
+
+                                {% endif %}
+
+                            </dl>
+
+                        </div>
+
+                    </details>
+
+                </div>
+
+            </section>
+
+        </section>
+
+    {% endif %}
+
+
+    <div
+        class="latest-check-slot"
+        data-latest-check-type="text"
+    ></div>
+
+</main>
+
+</body>
+
+</html>

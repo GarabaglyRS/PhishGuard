@@ -1,0 +1,29 @@
+{
+  "experiment_stage": "T5.3",
+  "created_at_utc": "2026-10-07T08:42:04.110182+00:00",
+  "random_seed": 4242,
+  "target_per_class": 5000,
+  "rows": 10000,
+  "phishing_rows": 5000,
+  "legitimate_rows": 5000,
+  "unique_domains": 10000,
+  "excluded": {
+    "experiment_holdout_domains": 1000,
+    "old_training_domains": 132812
+  },
+  "integrity": {
+    "overlap_with_validation_or_final": 0,
+    "overlap_with_old_training": 0,
+    "cross_label_conflicts_removed": 77
+  },
+  "output": {
+    "path": "D:\\phishing-analysis-system\\experiments\\data\\prepared\\url_model_adaptation_train.csv",
+    "sha256": "b9fa795766f8a8b25fbf04f56b75fd597ea102db97c788fa7e41c3bc5fd3f905"
+  },
+  "methodology": {
+    "phishing_source": "PhishTank verified",
+    "legitimate_source": "Tranco",
+    "grouping": "one URL per registered domain",
+    "critical_rule": "No registered domain may occur in current validation, final test, or previous model training dataset."
+  }
+}

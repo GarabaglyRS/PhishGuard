@@ -1,0 +1,1305 @@
+/* =========================================================
+   PHISHGUARD — MANUAL WORKSPACE
+   Только визуальное представление.
+   ========================================================= */
+
+
+/* =========================================================
+   СКРЫВАЕМ СТАРЫЙ HERO
+   Новый hero приходит из user_header.html.
+   ========================================================= */
+@import url("/static/file_page_bridge.css?v=1");
+
+.pg-manual-hero + .page-header {
+    display: none !important;
+}
+
+
+/* =========================================================
+   HERO
+   ========================================================= */
+
+.pg-manual-hero {
+    position: relative;
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1.45fr)
+        minmax(320px, 0.72fr);
+
+    gap: 28px;
+
+    margin:
+        0 0 28px;
+
+    overflow: hidden;
+
+    border:
+        1px solid
+        #dce5f5;
+
+    border-radius:
+        30px;
+
+    background:
+        linear-gradient(
+            115deg,
+            #ffffff 0%,
+            #fbfcff 50%,
+            #f1f5ff 100%
+        );
+
+    box-shadow:
+        0 22px 60px
+        rgba(
+            16,
+            24,
+            40,
+            0.07
+        );
+}
+
+
+.pg-manual-hero::before {
+    content: "";
+
+    position: absolute;
+
+    width: 390px;
+    height: 390px;
+
+    left: -240px;
+    bottom: -290px;
+
+    border-radius: 50%;
+
+    background:
+        rgba(
+            21,
+            94,
+            239,
+            0.045
+        );
+}
+
+
+.pg-manual-hero__content {
+    position: relative;
+
+    z-index: 2;
+
+    padding:
+        50px 20px
+        44px 48px;
+}
+
+
+.pg-manual-hero__eyebrow {
+    display: inline-flex;
+
+    align-items: center;
+
+    min-height: 31px;
+
+    margin-bottom: 19px;
+
+    padding:
+        0 12px;
+
+    border:
+        1px solid
+        #c7d7fe;
+
+    border-radius: 999px;
+
+    color:
+        #155eef;
+
+    background:
+        #eff4ff;
+
+    font-size: 11px;
+
+    font-weight: 800;
+
+    line-height: 1;
+
+    letter-spacing:
+        0.09em;
+}
+
+
+.pg-manual-hero h1 {
+    max-width: 760px;
+
+    margin:
+        0 0 19px !important;
+
+    color:
+        #101828 !important;
+
+    font-size:
+        clamp(
+            43px,
+            5vw,
+            62px
+        ) !important;
+
+    font-weight:
+        770 !important;
+
+    line-height:
+        1.02 !important;
+
+    letter-spacing:
+        -0.052em;
+}
+
+
+.pg-manual-hero h1 span {
+    display: block;
+
+    color:
+        #155eef;
+}
+
+
+.pg-manual-hero__description {
+    max-width: 730px;
+
+    margin:
+        0;
+
+    color:
+        #475467;
+
+    font-size:
+        18px;
+
+    line-height:
+        1.65;
+}
+
+
+/* =========================================================
+   CAPABILITIES
+   ========================================================= */
+
+.pg-capabilities {
+    display: flex;
+
+    gap: 9px;
+
+    margin-top: 28px;
+
+    flex-wrap: wrap;
+}
+
+
+.pg-capabilities span {
+    display: inline-flex;
+
+    min-height: 39px;
+
+    padding:
+        0 13px 0 7px;
+
+    align-items: center;
+
+    gap: 8px;
+
+    border:
+        1px solid
+        #e4e7ec;
+
+    border-radius: 11px;
+
+    color:
+        #344054;
+
+    background:
+        rgba(
+            255,
+            255,
+            255,
+            0.92
+        );
+
+    font-size: 13px;
+
+    font-weight: 680;
+
+    box-shadow:
+        0 2px 4px
+        rgba(
+            16,
+            24,
+            40,
+            0.03
+        );
+}
+
+
+.pg-capabilities b {
+    display: grid;
+
+    width: 25px;
+    height: 25px;
+
+    place-items: center;
+
+    border-radius: 7px;
+
+    color:
+        #155eef;
+
+    background:
+        #eff4ff;
+
+    font-size: 10px;
+
+    font-weight: 800;
+}
+
+
+/* =========================================================
+   RISK / FORMAT LEGEND
+   ========================================================= */
+
+.pg-risk-legend {
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    margin-top: 25px;
+
+    flex-wrap: wrap;
+}
+
+
+.pg-risk-legend__label {
+    margin-right: 3px;
+
+    color:
+        #667085;
+
+    font-size: 12px;
+
+    font-weight: 650;
+}
+
+
+.pg-risk-chip,
+.pg-format-chip {
+    display: inline-flex;
+
+    min-height: 30px;
+
+    padding:
+        0 10px;
+
+    align-items: center;
+
+    border-radius: 999px;
+
+    font-size: 11px;
+
+    font-weight: 780;
+
+    letter-spacing:
+        0.02em;
+}
+
+
+.pg-risk-chip--low {
+    border:
+        1px solid
+        #abefc6;
+
+    color:
+        #067647;
+
+    background:
+        #ecfdf3;
+}
+
+
+.pg-risk-chip--medium {
+    border:
+        1px solid
+        #fedf89;
+
+    color:
+        #b54708;
+
+    background:
+        #fffaeb;
+}
+
+
+.pg-risk-chip--high {
+    border:
+        1px solid
+        #fecdca;
+
+    color:
+        #b42318;
+
+    background:
+        #fef3f2;
+}
+
+
+.pg-format-chip {
+    border:
+        1px solid
+        #c7d7fe;
+
+    color:
+        #1849a9;
+
+    background:
+        #f5f8ff;
+}
+
+
+/* =========================================================
+   HERO RIGHT PANEL
+   ========================================================= */
+
+.pg-manual-hero__visual {
+    position: relative;
+
+    z-index: 2;
+
+    display: flex;
+
+    min-height: 100%;
+
+    padding:
+        31px;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    border-left:
+        1px solid
+        rgba(
+            199,
+            215,
+            254,
+            0.72
+        );
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(
+                239,
+                244,
+                255,
+                0.42
+            ),
+            rgba(
+                255,
+                255,
+                255,
+                0.78
+            )
+        );
+}
+
+
+.pg-hero-icon {
+    display: grid;
+
+    width: 78px;
+    height: 78px;
+
+    margin-bottom: 26px;
+
+    place-items: center;
+
+    border:
+        1px solid
+        #c7d7fe;
+
+    border-radius: 23px;
+
+    color:
+        #155eef;
+
+    background:
+        linear-gradient(
+            145deg,
+            #ffffff,
+            #eff4ff
+        );
+
+    box-shadow:
+        0 13px 28px
+        rgba(
+            21,
+            94,
+            239,
+            0.13
+        );
+}
+
+
+.pg-hero-icon svg {
+    width: 48px;
+    height: 48px;
+}
+
+
+.pg-hero-icon--text {
+    color:
+        #6941c6;
+
+    border-color:
+        #d9d6fe;
+
+    background:
+        linear-gradient(
+            145deg,
+            #ffffff,
+            #f4f3ff
+        );
+
+    box-shadow:
+        0 13px 28px
+        rgba(
+            105,
+            65,
+            198,
+            0.12
+        );
+}
+
+
+.pg-hero-icon--email {
+    color:
+        #026aa2;
+
+    border-color:
+        #b9e6fe;
+
+    background:
+        linear-gradient(
+            145deg,
+            #ffffff,
+            #f0f9ff
+        );
+
+    box-shadow:
+        0 13px 28px
+        rgba(
+            2,
+            106,
+            162,
+            0.11
+        );
+}
+
+
+.pg-hero-icon--file {
+    color:
+        #067647;
+
+    border-color:
+        #abefc6;
+
+    background:
+        linear-gradient(
+            145deg,
+            #ffffff,
+            #ecfdf3
+        );
+
+    box-shadow:
+        0 13px 28px
+        rgba(
+            6,
+            118,
+            71,
+            0.11
+        );
+}
+
+
+.pg-pipeline__eyebrow {
+    margin:
+        0 0 12px;
+
+    color:
+        #667085;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    letter-spacing:
+        0.12em;
+}
+
+
+/* =========================================================
+   PIPELINE
+   ========================================================= */
+
+.pg-pipeline {
+    display: grid;
+
+    gap: 6px;
+}
+
+
+.pg-pipeline > div {
+    position: relative;
+
+    display: grid;
+
+    grid-template-columns:
+        34px 1fr;
+
+    gap: 11px;
+
+    min-height: 61px;
+
+    padding:
+        8px 9px;
+
+    align-items: center;
+
+    border-radius: 12px;
+
+    transition:
+        background 0.15s ease;
+}
+
+
+.pg-pipeline > div:hover {
+    background:
+        rgba(
+            255,
+            255,
+            255,
+            0.82
+        );
+}
+
+
+.pg-pipeline > div:not(:last-child)::after {
+    content: "";
+
+    position: absolute;
+
+    width: 1px;
+    height: 12px;
+
+    left: 25px;
+    bottom: -7px;
+
+    background:
+        #d0d5dd;
+}
+
+
+.pg-pipeline > div > span {
+    display: grid;
+
+    width: 34px;
+    height: 34px;
+
+    place-items: center;
+
+    border:
+        1px solid
+        #d0d5dd;
+
+    border-radius: 10px;
+
+    color:
+        #344054;
+
+    background:
+        #ffffff;
+
+    font-size: 11px;
+
+    font-weight: 800;
+
+    box-shadow:
+        0 2px 5px
+        rgba(
+            16,
+            24,
+            40,
+            0.04
+        );
+}
+
+
+.pg-pipeline p {
+    margin: 0;
+}
+
+
+.pg-pipeline strong {
+    display: block;
+
+    color:
+        #101828;
+
+    font-size: 14px;
+
+    font-weight: 720;
+}
+
+
+.pg-pipeline small {
+    display: block;
+
+    margin-top: 2px;
+
+    color:
+        #667085;
+
+    font-size: 11px;
+
+    line-height: 1.4;
+}
+
+
+/* =========================================================
+   PRIVACY
+   ========================================================= */
+
+.pg-privacy-note {
+    position: relative;
+
+    margin:
+        24px 0 0;
+
+    padding:
+        12px 13px
+        12px 36px;
+
+    border:
+        1px solid
+        #e4e7ec;
+
+    border-radius: 11px;
+
+    color:
+        #475467;
+
+    background:
+        rgba(
+            255,
+            255,
+            255,
+            0.78
+        );
+
+    font-size: 11px;
+
+    font-weight: 570;
+
+    line-height: 1.45;
+}
+
+
+.pg-privacy-note::before {
+    content: "✓";
+
+    position: absolute;
+
+    display: grid;
+
+    width: 18px;
+    height: 18px;
+
+    left: 11px;
+    top: 11px;
+
+    place-items: center;
+
+    border-radius: 50%;
+
+    color:
+        #067647;
+
+    background:
+        #ecfdf3;
+
+    font-size: 10px;
+
+    font-weight: 900;
+}
+
+
+/* =========================================================
+   WORKBENCH
+   ========================================================= */
+
+.pg-manual-hero ~ .analysis-card {
+    position: relative;
+
+    margin-top: 0 !important;
+
+    overflow: hidden;
+
+    border:
+        1px solid
+        #e4e7ec !important;
+
+    border-radius:
+        25px !important;
+
+    background:
+        #ffffff !important;
+
+    box-shadow:
+        0 16px 42px
+        rgba(
+            16,
+            24,
+            40,
+            0.065
+        ) !important;
+}
+
+
+.pg-manual-hero ~ .analysis-card::before {
+    content: "";
+
+    position: absolute;
+
+    inset:
+        0 0 auto 0;
+
+    height: 4px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #155eef,
+            #84adff
+        );
+}
+
+
+.pg-manual-hero--text
+~ .analysis-card::before {
+    background:
+        linear-gradient(
+            90deg,
+            #6941c6,
+            #bdb4fe
+        );
+}
+
+
+.pg-manual-hero--email
+~ .analysis-card::before {
+    background:
+        linear-gradient(
+            90deg,
+            #026aa2,
+            #7cd4fd
+        );
+}
+
+
+.pg-manual-hero--file
+~ .analysis-card::before {
+    background:
+        linear-gradient(
+            90deg,
+            #067647,
+            #75e0a7
+        );
+}
+
+
+/* =========================================================
+   SECTION TITLE
+   ========================================================= */
+
+.pg-manual-hero
+~ .analysis-card
+.section-heading {
+    margin-bottom: 29px !important;
+
+    padding-bottom: 22px;
+
+    border-bottom:
+        1px solid
+        #eef1f5;
+}
+
+
+.pg-manual-hero
+~ .analysis-card
+.section-heading h2 {
+    font-size:
+        27px !important;
+
+    letter-spacing:
+        -0.03em;
+}
+
+
+/* =========================================================
+   URL FORM
+   ========================================================= */
+
+form[action="/analyze-url"] {
+    position: relative;
+
+    display: grid !important;
+
+    grid-template-columns:
+        1fr auto;
+
+    gap:
+        11px 13px !important;
+
+    align-items: end;
+}
+
+
+form[action="/analyze-url"] label {
+    grid-column:
+        1 / -1;
+}
+
+
+form[action="/analyze-url"] input {
+    min-height:
+        61px !important;
+
+    font-size:
+        18px !important;
+}
+
+
+form[action="/analyze-url"] button {
+    min-height:
+        61px !important;
+
+    padding:
+        0 28px !important;
+}
+
+
+form[action="/analyze-url"]
+.field-help {
+    grid-column:
+        1 / -1;
+
+    margin:
+        2px 0 0;
+}
+
+
+/* =========================================================
+   TEXT FORM
+   ========================================================= */
+
+form[action="/analyze-text"]
+textarea {
+    min-height:
+        285px !important;
+
+    border-radius:
+        18px !important;
+
+    font-size:
+        17px !important;
+
+    line-height:
+        1.7 !important;
+}
+
+
+/* =========================================================
+   EMAIL + FILE UPLOAD
+   ========================================================= */
+
+form[action="/analyze-email"]
+.email-upload-box,
+form[action="/analyze-file"]
+.email-upload-box {
+    min-height:
+        250px !important;
+
+    border-width:
+        2px !important;
+
+    border-radius:
+        22px !important;
+}
+
+
+form[action="/analyze-email"]
+.email-upload-box {
+    border-color:
+        #b9e6fe !important;
+
+    background:
+        linear-gradient(
+            145deg,
+            #fbfdff,
+            #f0f9ff
+        ) !important;
+}
+
+
+form[action="/analyze-file"]
+.email-upload-box {
+    border-color:
+        #abefc6 !important;
+
+    background:
+        linear-gradient(
+            145deg,
+            #ffffff,
+            #f1fdf6
+        ) !important;
+}
+
+
+form[action="/analyze-email"]
+.email-upload-box::before {
+    color:
+        #026aa2 !important;
+
+    border-color:
+        #b9e6fe !important;
+
+    background:
+        #f0f9ff !important;
+}
+
+
+form[action="/analyze-file"]
+.email-upload-box::before {
+    color:
+        #067647 !important;
+
+    border-color:
+        #abefc6 !important;
+
+    background:
+        #ecfdf3 !important;
+}
+
+
+form[action="/analyze-email"]
+.email-upload-title,
+form[action="/analyze-file"]
+.email-upload-title {
+    font-size:
+        22px !important;
+}
+
+
+/* =========================================================
+   PRIMARY CTA
+   ========================================================= */
+
+.pg-manual-hero--text
+~ .analysis-card
+button[type="submit"] {
+    background:
+        linear-gradient(
+            135deg,
+            #7f56d9,
+            #6941c6
+        ) !important;
+
+    box-shadow:
+        0 8px 20px
+        rgba(
+            105,
+            65,
+            198,
+            0.22
+        ) !important;
+}
+
+
+.pg-manual-hero--email
+~ .analysis-card
+button[type="submit"] {
+    background:
+        linear-gradient(
+            135deg,
+            #0ba5ec,
+            #026aa2
+        ) !important;
+
+    box-shadow:
+        0 8px 20px
+        rgba(
+            2,
+            106,
+            162,
+            0.21
+        ) !important;
+}
+
+
+.pg-manual-hero--file
+~ .analysis-card
+button[type="submit"] {
+    background:
+        linear-gradient(
+            135deg,
+            #12b76a,
+            #067647
+        ) !important;
+
+    box-shadow:
+        0 8px 20px
+        rgba(
+            6,
+            118,
+            71,
+            0.20
+        ) !important;
+}
+
+
+/* =========================================================
+   RESULT TRANSITION
+   ========================================================= */
+
+.pg-manual-hero
+~ .analysis-card
+.result-card {
+    margin-top:
+        33px !important;
+}
+
+
+/* =========================================================
+   LATEST CHECK SLOT
+   ========================================================= */
+
+.pg-manual-hero
+~ .latest-check-slot {
+    margin-top:
+        22px !important;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (
+    max-width: 960px
+) {
+
+    .pg-manual-hero {
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .pg-manual-hero__content {
+        padding:
+            40px 34px
+            32px;
+    }
+
+
+    .pg-manual-hero__visual {
+        min-height: auto;
+
+        padding:
+            26px 34px
+            31px;
+
+        border-top:
+            1px solid
+            #e4e7ec;
+
+        border-left: 0;
+    }
+
+
+    .pg-hero-icon {
+        width: 64px;
+        height: 64px;
+
+        margin-bottom: 19px;
+
+        border-radius: 18px;
+    }
+
+
+    .pg-hero-icon svg {
+        width: 40px;
+        height: 40px;
+    }
+
+
+    .pg-pipeline {
+        grid-template-columns:
+            repeat(
+                3,
+                minmax(
+                    0,
+                    1fr
+                )
+            );
+
+        gap: 8px;
+    }
+
+
+    .pg-pipeline > div {
+        grid-template-columns:
+            34px 1fr;
+
+        min-height:
+            80px;
+
+        padding:
+            10px;
+
+        border:
+            1px solid
+            #eef1f5;
+
+        background:
+            rgba(
+                255,
+                255,
+                255,
+                0.65
+            );
+    }
+
+
+    .pg-pipeline
+    > div:not(:last-child)::after {
+        display: none;
+    }
+
+}
+
+
+@media (
+    max-width: 720px
+) {
+
+    .pg-manual-hero {
+        border-radius:
+            22px;
+    }
+
+
+    .pg-manual-hero__content {
+        padding:
+            31px 22px
+            27px;
+    }
+
+
+    .pg-manual-hero__visual {
+        padding:
+            24px 22px;
+    }
+
+
+    .pg-manual-hero h1 {
+        font-size:
+            clamp(
+                38px,
+                11vw,
+                48px
+            ) !important;
+    }
+
+
+    .pg-manual-hero__description {
+        font-size:
+            16px;
+    }
+
+
+    .pg-capabilities {
+        margin-top:
+            23px;
+    }
+
+
+    .pg-pipeline {
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .pg-pipeline > div {
+        min-height:
+            58px;
+    }
+
+
+    form[action="/analyze-url"] {
+        grid-template-columns:
+            1fr;
+    }
+
+
+    form[action="/analyze-url"]
+    button {
+        width: 100%;
+    }
+
+}
+
+
+@media (
+    max-width: 460px
+) {
+
+    .pg-manual-hero__eyebrow {
+        font-size:
+            9px;
+    }
+
+
+    .pg-manual-hero h1 {
+        font-size:
+            37px !important;
+    }
+
+
+    .pg-capabilities span {
+        flex:
+            1 1
+            calc(
+                50% - 6px
+            );
+    }
+
+
+    .pg-risk-legend__label {
+        width: 100%;
+
+        margin-bottom:
+            3px;
+    }
+
+}

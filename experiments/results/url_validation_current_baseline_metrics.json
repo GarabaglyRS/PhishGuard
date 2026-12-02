@@ -1,0 +1,116 @@
+{
+  "experiment_stage": "T4.1",
+  "experiment_name": "URL validation current baseline",
+  "created_at_utc": "2026-10-06T16:54:08.943428+00:00",
+  "input": {
+    "path": "D:\\phishing-analysis-system\\experiments\\data\\prepared\\url_validation.csv",
+    "sha256": "9b4ff93ff9aebc3f2a6edd661eb5a7bb332e8b1900caf6c28c7dadfa30b265a5",
+    "rows": 400,
+    "split": "validation"
+  },
+  "experiment_design": {
+    "parameter_tuning": false,
+    "screening_positive_rule": "final_score >= 25",
+    "high_confidence_positive_rule": "final_score >= 60",
+    "screening_interpretation": "LOW is negative; MEDIUM/HIGH are treated as detected or requiring attention.",
+    "final_test_used": false
+  },
+  "analyzer": {
+    "module": "app.analyzers.url.analyzer",
+    "callable": "analyze_url",
+    "source_path": "D:\\phishing-analysis-system\\app\\analyzers\\url\\analyzer.py",
+    "source_sha256": "2fc04116c2489ae11ed9e24a33a17076e33c613710e212a5f561f6a1daa73799"
+  },
+  "environment": {
+    "python": "3.13.14 (tags/v3.13.14:fd17997, Jun 10 2026, 13:03:48) [MSC v.1944 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "execution": {
+    "requested_rows": 400,
+    "completed_rows": 400,
+    "error_rows": 0,
+    "error_rate": 0.0,
+    "total_elapsed_s": 372.0157613999909
+  },
+  "timing": {
+    "count": 400,
+    "mean_ms": 929.6794575,
+    "median_ms": 743.5675,
+    "min_ms": 437.307,
+    "max_ms": 8416.986,
+    "p95_ms": 1810.061
+  },
+  "screening_metrics": {
+    "tp": 166,
+    "tn": 107,
+    "fp": 93,
+    "fn": 34,
+    "recall": 0.83,
+    "fnr": 0.17,
+    "precision": 0.640926640926641,
+    "fdr": 0.3590733590733591,
+    "fpr": 0.465,
+    "specificity": 0.535,
+    "accuracy": 0.6825,
+    "f1": 0.7233115468409586
+  },
+  "high_confidence_metrics": {
+    "tp": 110,
+    "tn": 197,
+    "fp": 3,
+    "fn": 90,
+    "recall": 0.55,
+    "fnr": 0.45,
+    "precision": 0.9734513274336283,
+    "fdr": 0.02654867256637168,
+    "fpr": 0.015,
+    "specificity": 0.985,
+    "accuracy": 0.7675,
+    "f1": 0.7028753993610224
+  },
+  "published_reference": {
+    "recall": 0.961,
+    "precision": 0.965,
+    "f1": 0.963,
+    "fnr": 0.039,
+    "fdr": 0.035,
+    "note": "External benchmark from another hybrid phishing detection study. It is not an organizational before/after baseline."
+  },
+  "screening_reference_comparison": {
+    "recall": {
+      "actual": 0.83,
+      "reference": 0.961,
+      "delta_percentage_points": -13.100000000000001,
+      "relative_difference_percent": -13.631633714880333
+    },
+    "fnr": {
+      "actual": 0.17,
+      "reference": 0.039,
+      "delta_percentage_points": 13.100000000000001,
+      "relative_difference_percent": 335.8974358974359
+    },
+    "precision": {
+      "actual": 0.640926640926641,
+      "reference": 0.965,
+      "delta_percentage_points": -32.4073359073359,
+      "relative_difference_percent": -33.582731510192644
+    },
+    "fdr": {
+      "actual": 0.3590733590733591,
+      "reference": 0.035,
+      "delta_percentage_points": 32.40733590733591,
+      "relative_difference_percent": 925.9238830667401
+    },
+    "f1": {
+      "actual": 0.7233115468409586,
+      "reference": 0.963,
+      "delta_percentage_points": -23.96884531590414,
+      "relative_difference_percent": -24.889766683181872
+    }
+  },
+  "important_notes": [
+    "FDR = FP/(TP+FP) and is not the same metric as FPR = FP/(FP+TN).",
+    "If any URL analysis fails, quality metrics are intentionally not treated as final for this run.",
+    "The final test set must remain unused until all parameter validation has been completed and the configuration frozen."
+  ]
+}

@@ -1,0 +1,5 @@
+model_name,feature_set,feature_count,validation_f1,validation_ap,test_accuracy,test_precision,test_recall,test_f1,test_roc_auc,test_average_precision
+logistic_regression,with_https,35,0.989975,0.996652,0.993433,0.987757,0.982963,0.985354,0.996368,0.995617
+random_forest,with_https,35,0.988982,0.997717,0.996387,0.993659,0.990243,0.991948,0.998828,0.998124
+logistic_regression,without_https,34,0.964382,0.986198,0.983094,0.958356,0.966786,0.962553,0.990597,0.984673
+random_forest,without_https,34,0.931754,0.979415,0.96404,0.919596,0.920479,0.920037,0.988665,0.97591

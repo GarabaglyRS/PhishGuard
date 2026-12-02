@@ -1,0 +1,66 @@
+{
+  "metadata": {
+    "created_at_utc": "2026-10-08T15:09:40.172739+00:00",
+    "stage": "T7.1B formal PDF Deep timing benchmark",
+    "runs_per_scenario": 20,
+    "warmup_runs_per_scenario": 1,
+    "timer": "time.perf_counter_ns",
+    "p95_method": "nearest-rank: x_(ceil(0.95*N)) after ascending sort",
+    "p95_rank_for_n20": 19,
+    "python_version": "3.13.14",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "logical_cpu_count": 12,
+    "environment": {
+      "DEEP_DOCUMENT_NLP_ENABLED": "true",
+      "TEXT_NLP_MODEL": "MoritzLaurer/mDeBERTa-v3-base-mnli-xnli"
+    },
+    "torch": {
+      "version": "2.13.0+cpu",
+      "cuda_available": false,
+      "cuda_device_name": null
+    }
+  },
+  "summary": [
+    {
+      "scenario": "small_pdf_1_page",
+      "n": 20,
+      "mean_ms": 16664.74,
+      "median_ms": 10110.005,
+      "min_ms": 8251.603,
+      "max_ms": 47042.261,
+      "p95_ms": 44904.696,
+      "stdev_ms": 13564.074,
+      "cv_percent": 81.39,
+      "mean_deep_nlp_ms": 16600.495,
+      "mean_parse_ms": 63.914,
+      "mean_inference_seconds": 16.599891,
+      "page_count": 1,
+      "extracted_text_length": 747,
+      "candidate_fragment_count": 1,
+      "selected_fragment_count": 1,
+      "risk_score": 23,
+      "decision": "uncertain"
+    },
+    {
+      "scenario": "document19_pdf_19_pages",
+      "n": 20,
+      "mean_ms": 154249.232,
+      "median_ms": 93096.612,
+      "min_ms": 86322.544,
+      "max_ms": 410761.687,
+      "p95_ms": 400396.749,
+      "stdev_ms": 123459.268,
+      "cv_percent": 80.04,
+      "mean_deep_nlp_ms": 153836.355,
+      "mean_parse_ms": 412.086,
+      "mean_inference_seconds": 153.826688,
+      "page_count": 19,
+      "extracted_text_length": 8601,
+      "candidate_fragment_count": 14,
+      "selected_fragment_count": 4,
+      "risk_score": 37,
+      "decision": "uncertain"
+    }
+  ]
+}

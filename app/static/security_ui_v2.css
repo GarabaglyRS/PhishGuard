@@ -1,0 +1,1445 @@
+/* =========================================================
+   PHISHGUARD SECURITY
+   Security analyst / SOC interface V2
+
+   Presentation only.
+   Routing / Fast / Deep / Decision остаются неизменными.
+   ========================================================= */
+
+
+/* =========================================================
+   PAGE
+   ========================================================= */
+
+body {
+    background:
+        #f8fafc !important;
+}
+
+
+main.page-container {
+    width:
+        min(
+            1600px,
+            calc(100% - 36px)
+        ) !important;
+
+    max-width:
+        none !important;
+
+    padding:
+        18px 0
+        70px !important;
+}
+
+
+/* =========================================================
+   SECURITY TOPBAR
+   ========================================================= */
+
+.admin-topbar {
+    margin:
+        0 0 28px !important;
+}
+
+
+.admin-topbar__inner {
+    min-height:
+        84px;
+
+    padding:
+        13px 17px !important;
+
+    border:
+        1px solid
+        #e4e7ec !important;
+
+    border-radius:
+        21px !important;
+
+    background:
+        #ffffff !important;
+
+    box-shadow:
+        0 8px 28px
+        rgba(
+            16,
+            24,
+            40,
+            0.06
+        ) !important;
+}
+
+
+.admin-brand {
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        13px;
+
+    color:
+        #101828 !important;
+
+    text-decoration:
+        none !important;
+}
+
+
+.admin-brand__mark {
+    display:
+        grid !important;
+
+    width:
+        52px !important;
+
+    height:
+        52px !important;
+
+    place-items:
+        center;
+
+    border:
+        0 !important;
+
+    border-radius:
+        16px !important;
+
+    color:
+        #ffffff !important;
+
+    background:
+        linear-gradient(
+            145deg,
+            #101828,
+            #344054
+        ) !important;
+
+    font-size:
+        20px !important;
+
+    font-weight:
+        850 !important;
+
+    box-shadow:
+        0 8px 20px
+        rgba(
+            16,
+            24,
+            40,
+            0.18
+        );
+}
+
+
+.admin-brand__title {
+    color:
+        #101828 !important;
+
+    font-size:
+        20px !important;
+
+    font-weight:
+        760 !important;
+}
+
+
+.admin-brand__subtitle {
+    color:
+        #667085 !important;
+
+    font-size:
+        12px !important;
+}
+
+
+/* У нас нет финальной отдельной бизнес-роли Admin.
+   Исторический /admin не показываем в основной навигации ИБ. */
+
+.admin-main-nav
+a[href="/admin"] {
+    display:
+        none !important;
+}
+
+
+.admin-main-nav {
+    gap:
+        6px !important;
+
+    padding:
+        5px;
+
+    border:
+        1px solid
+        #e4e7ec;
+
+    border-radius:
+        14px;
+
+    background:
+        #f8fafc;
+}
+
+
+.admin-main-nav__link {
+    min-height:
+        43px;
+
+    padding:
+        0 14px !important;
+
+    display:
+        inline-flex;
+
+    align-items:
+        center;
+
+    border-radius:
+        10px !important;
+
+    color:
+        #475467 !important;
+
+    background:
+        transparent !important;
+
+    font-size:
+        14px !important;
+
+    font-weight:
+        700 !important;
+
+    text-decoration:
+        none !important;
+}
+
+
+.admin-main-nav__link--active {
+    color:
+        #155eef !important;
+
+    background:
+        #ffffff !important;
+
+    box-shadow:
+        0 1px 4px
+        rgba(
+            16,
+            24,
+            40,
+            0.08
+        ) !important;
+}
+
+
+.admin-main-nav__link--exit {
+    color:
+        #344054 !important;
+}
+
+
+/* =========================================================
+   HERO
+   ========================================================= */
+
+.security-hero {
+    display:
+        grid !important;
+
+    grid-template-columns:
+        minmax(
+            0,
+            1.4fr
+        )
+        minmax(
+            320px,
+            0.6fr
+        );
+
+    gap:
+        26px;
+
+    margin-bottom:
+        18px !important;
+
+    padding:
+        35px 38px !important;
+
+    align-items:
+        center;
+
+    border:
+        1px solid
+        #dbe5f5 !important;
+
+    border-radius:
+        24px !important;
+
+    background:
+        linear-gradient(
+            120deg,
+            #ffffff 0%,
+            #fbfcff 57%,
+            #f1f5ff 100%
+        ) !important;
+
+    box-shadow:
+        0 13px 35px
+        rgba(
+            16,
+            24,
+            40,
+            0.05
+        ) !important;
+}
+
+
+.security-kicker {
+    margin:
+        0 0 9px !important;
+
+    color:
+        #155eef !important;
+
+    font-size:
+        12px !important;
+
+    font-weight:
+        850 !important;
+
+    letter-spacing:
+        0.09em !important;
+
+    text-transform:
+        uppercase;
+}
+
+
+.security-hero h1 {
+    margin:
+        0 0 12px !important;
+
+    color:
+        #101828 !important;
+
+    font-size:
+        clamp(
+            38px,
+            4vw,
+            52px
+        ) !important;
+
+    font-weight:
+        770 !important;
+
+    line-height:
+        1.05 !important;
+
+    letter-spacing:
+        -0.045em !important;
+}
+
+
+.security-hero__description {
+    max-width:
+        850px;
+
+    margin:
+        0;
+
+    color:
+        #475467 !important;
+
+    font-size:
+        17px !important;
+
+    line-height:
+        1.65 !important;
+}
+
+
+/* =========================================================
+   PRIVACY
+   ========================================================= */
+
+.security-privacy-note {
+    padding:
+        18px !important;
+
+    border:
+        1px solid
+        #abefc6 !important;
+
+    border-radius:
+        15px !important;
+
+    background:
+        #ecfdf3 !important;
+}
+
+
+.security-privacy-note strong {
+    display:
+        block;
+
+    margin-bottom:
+        5px;
+
+    color:
+        #05603a !important;
+
+    font-size:
+        15px !important;
+
+    font-weight:
+        750;
+}
+
+
+.security-privacy-note span {
+    color:
+        #475467 !important;
+
+    font-size:
+        13px !important;
+
+    line-height:
+        1.55 !important;
+}
+
+
+/* =========================================================
+   STATS
+   ========================================================= */
+
+.security-stat-grid {
+    display:
+        grid !important;
+
+    grid-template-columns:
+        repeat(
+            4,
+            minmax(
+                0,
+                1fr
+            )
+        ) !important;
+
+    gap:
+        12px !important;
+
+    margin:
+        0 0 18px !important;
+}
+
+
+.security-stat-card {
+    min-height:
+        112px;
+
+    padding:
+        19px 21px !important;
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+
+    justify-content:
+        space-between;
+
+    border:
+        1px solid
+        #e4e7ec !important;
+
+    border-radius:
+        16px !important;
+
+    background:
+        #ffffff !important;
+
+    box-shadow:
+        0 4px 12px
+        rgba(
+            16,
+            24,
+            40,
+            0.035
+        ) !important;
+}
+
+
+.security-stat-card span {
+    color:
+        #667085 !important;
+
+    font-size:
+        14px !important;
+
+    font-weight:
+        650 !important;
+}
+
+
+.security-stat-card strong {
+    color:
+        #101828 !important;
+
+    font-size:
+        37px !important;
+
+    font-weight:
+        790 !important;
+
+    line-height:
+        1 !important;
+}
+
+
+.security-stat-card--attention {
+    border-color:
+        #fedf89 !important;
+
+    background:
+        linear-gradient(
+            135deg,
+            #ffffff,
+            #fffaeb
+        ) !important;
+}
+
+
+.security-stat-card--attention
+strong {
+    color:
+        #b54708 !important;
+}
+
+
+/* =========================================================
+   TOOLBAR
+   ========================================================= */
+
+.security-toolbar {
+    display:
+        flex !important;
+
+    padding:
+        16px 18px !important;
+
+    align-items:
+        center;
+
+    justify-content:
+        space-between;
+
+    gap:
+        22px;
+
+    margin-bottom:
+        15px !important;
+
+    border:
+        1px solid
+        #e4e7ec !important;
+
+    border-radius:
+        15px !important;
+
+    background:
+        #ffffff !important;
+}
+
+
+.security-toolbar
+> div
+> strong {
+    display:
+        block;
+
+    color:
+        #101828;
+
+    font-size:
+        18px;
+
+    font-weight:
+        750;
+}
+
+
+.security-toolbar
+> div
+> span {
+    color:
+        #667085;
+
+    font-size:
+        13px;
+}
+
+
+.security-filter-tabs {
+    display:
+        flex;
+
+    gap:
+        5px;
+
+    padding:
+        4px;
+
+    border:
+        1px solid
+        #e4e7ec;
+
+    border-radius:
+        11px;
+
+    background:
+        #f8fafc;
+}
+
+
+.security-filter-tabs a {
+    min-height:
+        37px;
+
+    padding:
+        0 13px;
+
+    display:
+        inline-flex;
+
+    align-items:
+        center;
+
+    border-radius:
+        8px;
+
+    color:
+        #475467 !important;
+
+    font-size:
+        13px;
+
+    font-weight:
+        700;
+
+    text-decoration:
+        none;
+}
+
+
+.security-filter-tabs a.active {
+    color:
+        #155eef !important;
+
+    background:
+        #ffffff !important;
+
+    box-shadow:
+        0 1px 4px
+        rgba(
+            16,
+            24,
+            40,
+            0.08
+        );
+}
+
+
+/* =========================================================
+   EVENT LIST
+   ========================================================= */
+
+.security-event-list {
+    display:
+        grid !important;
+
+    gap:
+        16px !important;
+}
+
+
+.security-event-card {
+    padding:
+        24px !important;
+
+    overflow:
+        hidden;
+
+    border:
+        1px solid
+        #e4e7ec !important;
+
+    border-radius:
+        20px !important;
+
+    background:
+        #ffffff !important;
+
+    box-shadow:
+        0 7px 22px
+        rgba(
+            16,
+            24,
+            40,
+            0.045
+        ) !important;
+}
+
+
+/* =========================================================
+   EVENT HEADER
+   ========================================================= */
+
+.security-event-card__header {
+    display:
+        flex !important;
+
+    align-items:
+        flex-start !important;
+
+    justify-content:
+        space-between !important;
+
+    gap:
+        22px !important;
+
+    margin-bottom:
+        18px !important;
+
+    padding-bottom:
+        17px;
+
+    border-bottom:
+        1px solid
+        #eef1f5;
+}
+
+
+.security-event-meta {
+    display:
+        flex;
+
+    align-items:
+        center;
+
+    gap:
+        9px;
+
+    margin-bottom:
+        8px;
+}
+
+
+.security-channel-badge {
+    min-height:
+        29px;
+
+    padding:
+        0 10px !important;
+
+    display:
+        inline-flex;
+
+    align-items:
+        center;
+
+    border-radius:
+        999px !important;
+
+    font-size:
+        11px !important;
+
+    font-weight:
+        850 !important;
+
+    letter-spacing:
+        0.04em;
+}
+
+
+.security-source {
+    color:
+        #667085 !important;
+
+    font-size:
+        13px !important;
+}
+
+
+.security-event-card__header
+h2 {
+    margin:
+        0 !important;
+
+    color:
+        #101828 !important;
+
+    font-size:
+        25px !important;
+
+    font-weight:
+        760 !important;
+
+    letter-spacing:
+        -0.025em;
+}
+
+
+.security-processing-badge {
+    min-height:
+        34px;
+
+    padding:
+        0 12px !important;
+
+    display:
+        inline-flex;
+
+    align-items:
+        center;
+
+    border-radius:
+        999px !important;
+
+    font-size:
+        12px !important;
+
+    font-weight:
+        800 !important;
+}
+
+
+/* =========================================================
+   ANALYSIS PIPELINE GRID
+   ========================================================= */
+
+.security-result-grid {
+    display:
+        grid !important;
+
+    grid-template-columns:
+        repeat(
+            4,
+            minmax(
+                0,
+                1fr
+            )
+        ) !important;
+
+    gap:
+        10px !important;
+
+    margin-bottom:
+        17px !important;
+}
+
+
+.security-result-box {
+    position:
+        relative;
+
+    min-width:
+        0;
+
+    min-height:
+        128px;
+
+    padding:
+        16px !important;
+
+    display:
+        flex;
+
+    flex-direction:
+        column;
+
+    border:
+        1px solid
+        #e4e7ec !important;
+
+    border-radius:
+        14px !important;
+
+    background:
+        #fbfcfe !important;
+}
+
+
+.security-result-box__label {
+    display:
+        block;
+
+    margin-bottom:
+        10px;
+
+    color:
+        #667085 !important;
+
+    font-size:
+        12px !important;
+
+    font-weight:
+        750 !important;
+
+    line-height:
+        1.4;
+}
+
+
+.security-risk-value {
+    color:
+        #101828;
+
+    font-size:
+        34px !important;
+
+    font-weight:
+        790 !important;
+
+    line-height:
+        1 !important;
+}
+
+
+.security-risk-value--low {
+    color:
+        #079455 !important;
+}
+
+
+.security-risk-value--medium {
+    color:
+        #e47b08 !important;
+}
+
+
+.security-risk-value--high {
+    color:
+        #d92d20 !important;
+}
+
+
+.security-result-text {
+    color:
+        #101828 !important;
+
+    font-size:
+        17px !important;
+
+    font-weight:
+        750 !important;
+
+    line-height:
+        1.25 !important;
+}
+
+
+.security-result-box__detail {
+    margin-top:
+        auto;
+
+    padding-top:
+        10px;
+
+    color:
+        #667085 !important;
+
+    font-size:
+        12px !important;
+
+    line-height:
+        1.45 !important;
+}
+
+
+/* Последний box — Decision Policy.
+   Делаем его визуальным итогом события. */
+
+.security-result-grid
+> .security-result-box:last-child {
+    border-color:
+        #c7d7fe !important;
+
+    background:
+        linear-gradient(
+            135deg,
+            #ffffff,
+            #f2f6ff
+        ) !important;
+}
+
+
+.security-result-grid
+> .security-result-box:last-child::before {
+    content:
+        "ИТОГ";
+
+    position:
+        absolute;
+
+    top:
+        11px;
+
+    right:
+        11px;
+
+    padding:
+        4px 7px;
+
+    border:
+        1px solid
+        #c7d7fe;
+
+    border-radius:
+        999px;
+
+    color:
+        #155eef;
+
+    background:
+        #eff4ff;
+
+    font-size:
+        9px;
+
+    font-weight:
+        850;
+
+    letter-spacing:
+        0.06em;
+}
+
+
+/* =========================================================
+   REASONS / ATTACHMENTS / DEEP
+   ========================================================= */
+
+.security-reasons {
+    margin:
+        12px 0 0 !important;
+
+    padding:
+        19px !important;
+
+    border:
+        1px solid
+        #e4e7ec !important;
+
+    border-radius:
+        15px !important;
+
+    background:
+        #ffffff !important;
+}
+
+
+.security-reasons h3 {
+    margin:
+        0 0 13px !important;
+
+    color:
+        #101828 !important;
+
+    font-size:
+        18px !important;
+
+    font-weight:
+        750 !important;
+}
+
+
+.security-reason-list {
+    display:
+        grid !important;
+
+    grid-template-columns:
+        repeat(
+            2,
+            minmax(
+                0,
+                1fr
+            )
+        );
+
+    gap:
+        9px !important;
+}
+
+
+.security-reason-item {
+    min-width:
+        0;
+
+    padding:
+        14px !important;
+
+    display:
+        flex !important;
+
+    align-items:
+        flex-start;
+
+    justify-content:
+        space-between;
+
+    gap:
+        15px;
+
+    border:
+        1px solid
+        #e4e7ec !important;
+
+    border-radius:
+        11px !important;
+
+    background:
+        #f8fafc !important;
+}
+
+
+.security-reason-item
+strong {
+    color:
+        #101828 !important;
+
+    font-size:
+        14px !important;
+
+    font-weight:
+        720 !important;
+}
+
+
+.security-reason-item
+code {
+    display:
+        inline-block;
+
+    margin-top:
+        5px;
+
+    color:
+        #667085 !important;
+
+    font-size:
+        11px !important;
+}
+
+
+.security-reason-item
+> span {
+    min-width:
+        48px;
+
+    padding:
+        5px 8px;
+
+    border-radius:
+        999px;
+
+    color:
+        #344054;
+
+    background:
+        #ffffff;
+
+    font-size:
+        12px;
+
+    font-weight:
+        800;
+
+    text-align:
+        center;
+}
+
+
+.security-event-note {
+    margin:
+        13px 0 0 !important;
+
+    padding:
+        11px 13px;
+
+    border:
+        1px solid
+        #dbe5f5;
+
+    border-radius:
+        10px;
+
+    color:
+        #475467 !important;
+
+    background:
+        #f8faff;
+
+    font-size:
+        12px !important;
+
+    line-height:
+        1.5 !important;
+}
+
+
+/* =========================================================
+   ERRORS
+   ========================================================= */
+
+.security-event-error {
+    margin-top:
+        12px !important;
+
+    padding:
+        14px !important;
+
+    border:
+        1px solid
+        #fecdca !important;
+
+    border-left:
+        5px solid
+        #f04438 !important;
+
+    border-radius:
+        12px !important;
+
+    background:
+        #fef3f2 !important;
+}
+
+
+/* =========================================================
+   TECHNICAL INFO
+   ========================================================= */
+
+.security-technical {
+    display:
+        grid !important;
+
+    grid-template-columns:
+        repeat(
+            auto-fit,
+            minmax(
+                210px,
+                1fr
+            )
+        ) !important;
+
+    gap:
+        1px !important;
+
+    margin-top:
+        14px !important;
+
+    overflow:
+        hidden;
+
+    border:
+        1px solid
+        #e4e7ec !important;
+
+    border-radius:
+        12px !important;
+
+    background:
+        #e4e7ec;
+}
+
+
+.security-technical
+> div {
+    min-width:
+        0;
+
+    padding:
+        12px 14px !important;
+
+    background:
+        #f8fafc;
+}
+
+
+.security-technical span {
+    display:
+        block;
+
+    margin-bottom:
+        4px;
+
+    color:
+        #98a2b3 !important;
+
+    font-size:
+        10px !important;
+
+    font-weight:
+        750;
+
+    text-transform:
+        uppercase;
+}
+
+
+.security-technical strong,
+.security-technical code {
+    color:
+        #475467 !important;
+
+    font-size:
+        11px !important;
+
+    overflow-wrap:
+        anywhere;
+}
+
+
+/* =========================================================
+   EMPTY
+   ========================================================= */
+
+.security-empty-state {
+    padding:
+        45px !important;
+
+    border:
+        1px dashed
+        #d0d5dd !important;
+
+    border-radius:
+        20px !important;
+
+    background:
+        #ffffff !important;
+
+    text-align:
+        center;
+}
+
+
+.security-empty-state strong {
+    color:
+        #101828;
+
+    font-size:
+        22px;
+}
+
+
+.security-empty-state p {
+    color:
+        #667085;
+
+    font-size:
+        15px;
+}
+
+
+/* =========================================================
+   RESPONSIVE
+   ========================================================= */
+
+@media (
+    max-width: 1250px
+) {
+
+    .security-result-grid {
+        grid-template-columns:
+            repeat(
+                3,
+                minmax(
+                    0,
+                    1fr
+                )
+            ) !important;
+    }
+
+}
+
+
+@media (
+    max-width: 950px
+) {
+
+    .security-hero {
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .security-stat-grid,
+    .security-result-grid {
+        grid-template-columns:
+            repeat(
+                2,
+                minmax(
+                    0,
+                    1fr
+                )
+            ) !important;
+    }
+
+
+    .security-reason-list {
+        grid-template-columns:
+            1fr;
+    }
+
+
+    .security-toolbar {
+        align-items:
+            stretch;
+
+        flex-direction:
+            column;
+    }
+
+}
+
+
+@media (
+    max-width: 620px
+) {
+
+    main.page-container {
+        width:
+            calc(
+                100% - 16px
+            ) !important;
+    }
+
+
+    .security-hero {
+        padding:
+            25px 21px !important;
+    }
+
+
+    .security-stat-grid,
+    .security-result-grid {
+        grid-template-columns:
+            1fr !important;
+    }
+
+
+    .security-event-card {
+        padding:
+            18px !important;
+    }
+
+
+    .security-event-card__header {
+        flex-direction:
+            column;
+    }
+
+}
